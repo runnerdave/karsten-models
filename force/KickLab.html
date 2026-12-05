@@ -235,6 +235,14 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
         </label>
       </div>
       <label class="check" for="drag"><input id="drag" type="checkbox" checked> Air resistance</label>
+      <label class="field" for="model">Kicker model
+        <select id="model">
+          <option value="woman" selected>Woman</option>
+          <option value="alien">Alien</option>
+          <option value="shark">Shark</option>
+          <option value="dog">Dog</option>
+        </select>
+      </label>
       <div class="btns">
         <button class="primary" id="kick" type="button">Kick the ball</button>
         <button class="small" id="best" type="button">Find best angle</button>
@@ -259,7 +267,7 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
   var $ = function (id) { return document.getElementById(id); };
   var cv = $("cv"), ctx = cv.getContext("2d");
   var els = {
-    angle: $("angle"), force: $("force"), planet: $("planet"), rate: $("rate"), drag: $("drag"),
+    angle: $("angle"), force: $("force"), planet: $("planet"), rate: $("rate"), drag: $("drag"), model: $("model"),
     angleOut: $("angleOut"), forceOut: $("forceOut"), speedSub: $("speedSub"), note: $("note"),
     sRange: $("sRange"), sApex: $("sApex"), sTof: $("sTof"), sVland: $("sVland"), logBody: $("logBody")
   };
@@ -449,7 +457,7 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
     function X(wxv) { return ox + wxv * s; }
     function Y(hv) { return gy - rpx - hv * s; }
 
-    // Human model shown preparing the opening kick.
+    // Player model shown preparing the opening kick.
     var playerScale = Math.max(0.72, Math.min(1.15, rpx / 12));
     var px = ox - 34 * playerScale;
     var py = gy;
@@ -457,46 +465,84 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
     ctx.translate(px, py);
     ctx.scale(playerScale, playerScale);
 
-    var skin = c["ink"];
-    var top = c["accent"];
-    var shorts = c["ball-ink"];
-    var boot = c["ball-ink"];
-
-    // Hair and head, with a ponytail to give the player a distinctly feminine silhouette.
-    ctx.fillStyle = "#9a5a2f";
-    ctx.beginPath(); ctx.arc(0, -87, 11, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = skin;
-    ctx.beginPath(); ctx.arc(0, -89, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(-7, -77, 6, 0, Math.PI * 2); ctx.fill();
-
-    // Torso and shorts.
-    ctx.fillStyle = top;
-    ctx.beginPath();
-    ctx.moveTo(-10, -72); ctx.lineTo(10, -72);
-    ctx.quadraticCurveTo(15, -58, 10, -46);
-    ctx.lineTo(-10, -46);
-    ctx.quadraticCurveTo(-15, -58, -10, -72);
-    ctx.closePath(); ctx.fill();
-
-    ctx.fillStyle = shorts;
-    ctx.beginPath(); ctx.moveTo(-10, -48); ctx.lineTo(10, -48); ctx.lineTo(13, -36); ctx.lineTo(-13, -36); ctx.closePath(); ctx.fill();
-
-    // Bent support leg.
-    ctx.strokeStyle = skin; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.beginPath(); ctx.moveTo(-7, -37); ctx.lineTo(-12, -20); ctx.lineTo(-8, -3); ctx.stroke();
-    ctx.fillStyle = boot;
-    ctx.beginPath(); ctx.roundRect(-15, -7, 18, 7, 3); ctx.fill();
-
-    // Raised kicking leg reaching toward the ball at the origin.
-    ctx.strokeStyle = skin; ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.moveTo(7, -37); ctx.lineTo(18, -21); ctx.lineTo(33, -11); ctx.stroke();
-    ctx.fillStyle = boot;
-    ctx.beginPath(); ctx.roundRect(28, -15, 23, 8, 3); ctx.fill();
-
-    // Arms balance the kicking pose.
-    ctx.strokeStyle = skin; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(-10, -68); ctx.lineTo(-20, -51); ctx.lineTo(-17, -38); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(10, -68); ctx.lineTo(18, -54); ctx.lineTo(14, -42); ctx.stroke();
+    var model = els.model.value;
+    if (model === "alien") {
+      ctx.fillStyle = "#79c96b";
+      ctx.beginPath(); ctx.ellipse(0, -91, 15, 19, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#111827";
+      ctx.beginPath(); ctx.ellipse(-6, -92, 4, 7, -0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(6, -92, 4, 7, 0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#79c96b"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-7, -107); ctx.quadraticCurveTo(-12, -119, -17, -116); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(7, -107); ctx.quadraticCurveTo(12, -119, 17, -116); ctx.stroke();
+      ctx.fillStyle = c["accent"];
+      ctx.beginPath(); ctx.moveTo(-13, -70); ctx.lineTo(13, -70); ctx.lineTo(9, -42); ctx.lineTo(-9, -42); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#79c96b"; ctx.lineWidth = 8; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-7, -40); ctx.lineTo(-12, -18); ctx.lineTo(-8, -3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(7, -40); ctx.lineTo(18, -20); ctx.lineTo(34, -11); ctx.stroke();
+      ctx.fillStyle = c["ball-ink"];
+      ctx.beginPath(); ctx.roundRect(-15, -7, 18, 7, 3); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(29, -15, 23, 8, 3); ctx.fill();
+    } else if (model === "shark") {
+      ctx.fillStyle = "#7c9da9";
+      ctx.beginPath(); ctx.ellipse(1, -57, 18, 26, -0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-12, -63); ctx.lineTo(-28, -48); ctx.lineTo(-10, -47); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(10, -72); ctx.lineTo(17, -98); ctx.lineTo(26, -73); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#dce8ea";
+      ctx.beginPath(); ctx.ellipse(-1, -72, 10, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#7c9da9";
+      ctx.beginPath(); ctx.ellipse(-2, -87, 15, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(10, -88); ctx.lineTo(28, -79); ctx.lineTo(12, -73); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#1a1a1a";
+      ctx.beginPath(); ctx.arc(8, -90, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#7c9da9"; ctx.lineWidth = 9; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-9, -42); ctx.lineTo(-13, -18); ctx.lineTo(-8, -3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8, -42); ctx.lineTo(19, -20); ctx.lineTo(34, -11); ctx.stroke();
+      ctx.fillStyle = c["ball-ink"];
+      ctx.beginPath(); ctx.roundRect(-15, -7, 18, 7, 3); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(29, -15, 23, 8, 3); ctx.fill();
+    } else if (model === "dog") {
+      ctx.fillStyle = "#c78a50";
+      ctx.beginPath(); ctx.ellipse(-2, -64, 24, 17, -0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(17, -82, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(8, -96, 6, 12, -0.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(26, -94, 6, 12, 0.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(29, -82); ctx.lineTo(42, -78); ctx.lineTo(30, -73); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#1a1a1a";
+      ctx.beginPath(); ctx.arc(21, -85, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(30, -79, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#c78a50"; ctx.lineWidth = 8; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-17, -50); ctx.lineTo(-19, -20); ctx.lineTo(-14, -3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(18, -51); ctx.lineTo(20, -31); ctx.lineTo(34, -11); ctx.stroke();
+      ctx.fillStyle = c["ball-ink"];
+      ctx.beginPath(); ctx.roundRect(-22, -7, 17, 7, 3); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(29, -15, 23, 8, 3); ctx.fill();
+    } else {
+      var skin = c["ink"];
+      var top = c["accent"];
+      var shorts = c["ball-ink"];
+      var boot = c["ball-ink"];
+      ctx.fillStyle = "#9a5a2f";
+      ctx.beginPath(); ctx.arc(0, -87, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.arc(0, -89, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-7, -77, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = top;
+      ctx.beginPath(); ctx.moveTo(-10, -72); ctx.lineTo(10, -72); ctx.quadraticCurveTo(15, -58, 10, -46); ctx.lineTo(-10, -46); ctx.quadraticCurveTo(-15, -58, -10, -72); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = shorts;
+      ctx.beginPath(); ctx.moveTo(-10, -48); ctx.lineTo(10, -48); ctx.lineTo(13, -36); ctx.lineTo(-13, -36); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = skin; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(-7, -37); ctx.lineTo(-12, -20); ctx.lineTo(-8, -3); ctx.stroke();
+      ctx.fillStyle = boot;
+      ctx.beginPath(); ctx.roundRect(-15, -7, 18, 7, 3); ctx.fill();
+      ctx.strokeStyle = skin; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(7, -37); ctx.lineTo(18, -21); ctx.lineTo(33, -11); ctx.stroke();
+      ctx.fillStyle = boot;
+      ctx.beginPath(); ctx.roundRect(28, -15, 23, 8, 3); ctx.fill();
+      ctx.strokeStyle = skin; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(-10, -68); ctx.lineTo(-20, -51); ctx.lineTo(-17, -38); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(10, -68); ctx.lineTo(18, -54); ctx.lineTo(14, -42); ctx.stroke();
+    }
     ctx.restore();
 
     // preview path + landing marker
@@ -674,6 +720,7 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
 
   /* ---------- wiring ---------- */
   ["angle", "force", "planet", "drag"].forEach(function (id) { els[id].addEventListener("input", refreshPreview); });
+  els.model.addEventListener("change", function () { dirty = true; kickLoop(); });
   els.planet.addEventListener("change", refreshPreview);
   els.drag.addEventListener("change", refreshPreview);
   $("kick").addEventListener("click", takeKick);
