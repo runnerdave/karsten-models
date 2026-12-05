@@ -1,0 +1,589 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kick Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: wide pitch-side canvas with a control rail on the right; the rail drops under the canvas on phones. */
+:root {
+  --bg: #f1f5ef;
+  --fg: #15231a;
+  --muted: #586a5e;
+  --panel: #ffffff;
+  --line: #d3dcd0;
+  --accent: #1f56d8;
+  --accent-fg: #ffffff;
+  --trail: #e8590c;
+  --best: #167a3d;
+  --sky-a: #b4d9f2;
+  --sky-b: #e6f3fb;
+  --grass: #5a9a4a;
+  --grass-alt: #528f43;
+  --grid: #ffffff66;
+  --ink: #17301f;
+  --ball: #ffffff;
+  --ball-ink: #1a1a1a;
+  --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1511;
+    --fg: #e6eee8;
+    --muted: #93a699;
+    --panel: #16201a;
+    --line: #2a382f;
+    --accent: #6c9bff;
+    --accent-fg: #0b1220;
+    --trail: #ff8a47;
+    --best: #5fd68a;
+    --sky-a: #0c1a2c;
+    --sky-b: #1b3250;
+    --grass: #2d5a2f;
+    --grass-alt: #275028;
+    --grid: #ffffff24;
+    --ink: #dfeadf;
+    --ball: #f4f4f4;
+    --ball-ink: #151515;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1511;
+  --fg: #e6eee8;
+  --muted: #93a699;
+  --panel: #16201a;
+  --line: #2a382f;
+  --accent: #6c9bff;
+  --accent-fg: #0b1220;
+  --trail: #ff8a47;
+  --best: #5fd68a;
+  --sky-a: #0c1a2c;
+  --sky-b: #1b3250;
+  --grass: #2d5a2f;
+  --grass-alt: #275028;
+  --grid: #ffffff24;
+  --ink: #dfeadf;
+  --ball: #f4f4f4;
+  --ball-ink: #151515;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 20px; }
+header h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0 0 6px;
+  text-wrap: balance;
+}
+header p { margin: 0; color: var(--muted); max-width: 62ch; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
+.left { display: grid; gap: 14px; min-width: 0; }
+.stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-height: 250px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 100%;
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.stat { border-top: 2px solid var(--line); padding-top: 8px; min-width: 0; }
+.stat .k { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.stat .v {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.25rem, 3vw, 1.7rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.stat .u { font-size: 0.8em; color: var(--muted); font-weight: 500; margin-left: 2px; }
+.stat.hero { border-top-color: var(--trail); }
+
+.rail {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.ctl label, .ctl .lab { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; margin-bottom: 6px; }
+.ctl output {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.ctl output small { font-size: 0.65em; color: var(--muted); font-weight: 500; margin-left: 2px; }
+.ctl .sub { color: var(--muted); font-size: 13px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; margin: 0; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+select {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 8px;
+  min-width: 0;
+  width: 100%;
+}
+.check { display: flex; gap: 8px; align-items: center; font-weight: 500; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button {
+  font: inherit;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button.primary {
+  flex: 1 1 100%;
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+  font-size: 1.05rem;
+  padding: 13px 14px;
+}
+button.primary:hover { filter: brightness(1.08); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px; }
+#note { margin: 0; min-height: 3em; font-size: 13.5px; color: var(--muted); }
+
+.log h2 { font-family: var(--font-display); font-size: 0.95rem; margin: 0 0 6px; }
+.log table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+.log th { text-align: left; font-weight: 500; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding: 0 0 4px; }
+.log td { padding: 4px 0; border-top: 1px solid var(--line); }
+.log td:last-child, .log th:last-child { text-align: right; }
+.log tr.best td { color: var(--best); font-weight: 600; }
+.log .empty { color: var(--muted); font-size: 13.5px; margin: 0; }
+
+@media (max-width: 860px) {
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Kick Lab</h1>
+    <p>Set the kick angle and the force behind it, then watch where a regulation soccer ball lands. Switch air resistance on and off to see what the atmosphere takes away.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="stage"><canvas id="cv" role="img" aria-label="Side view of a soccer ball flight path"></canvas></div>
+      <div class="stats" aria-label="Predicted result for the current settings">
+        <div class="stat hero"><div class="k">Range</div><div class="v"><span id="sRange">0</span><span class="u">m</span></div></div>
+        <div class="stat"><div class="k">Peak height</div><div class="v"><span id="sApex">0</span><span class="u">m</span></div></div>
+        <div class="stat"><div class="k">Time in air</div><div class="v"><span id="sTof">0</span><span class="u">s</span></div></div>
+        <div class="stat"><div class="k">Landing speed</div><div class="v"><span id="sVland">0</span><span class="u">km/h</span></div></div>
+      </div>
+    </div>
+
+    <aside class="rail">
+      <div class="ctl">
+        <label for="angle">Kick angle <output id="angleOut" for="angle"></output></label>
+        <input id="angle" type="range" min="1" max="89" step="1" value="35">
+        <div class="sub">0° is a ground-hugging drive, 90° is straight up.</div>
+      </div>
+      <div class="ctl">
+        <label for="force">Kick force <output id="forceOut" for="force"></output></label>
+        <input id="force" type="range" min="100" max="1500" step="10" value="900">
+        <div class="sub" id="speedSub"></div>
+      </div>
+      <div class="row2">
+        <label class="field" for="planet">Gravity
+          <select id="planet">
+            <option value="9.81" selected>Earth, 9.81 m/s²</option>
+            <option value="3.71">Mars, 3.71 m/s²</option>
+            <option value="1.62">Moon, 1.62 m/s²</option>
+          </select>
+        </label>
+        <label class="field" for="rate">Playback
+          <select id="rate">
+            <option value="1" selected>Real time</option>
+            <option value="0.4">Slow motion</option>
+            <option value="3">Fast forward</option>
+          </select>
+        </label>
+      </div>
+      <label class="check" for="drag"><input id="drag" type="checkbox" checked> Air resistance</label>
+      <div class="btns">
+        <button class="primary" id="kick" type="button">Kick the ball</button>
+        <button class="small" id="best" type="button">Find best angle</button>
+        <button class="small" id="clear" type="button">Clear kicks</button>
+      </div>
+      <p id="note" aria-live="polite"></p>
+      <div class="log">
+        <h2>Your kicks</h2>
+        <div id="logBody"><p class="empty">No kicks yet. Press the button to take the first one.</p></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // Ball: FIFA size 5. Force acts over a ~10 ms boot contact, so launch speed = F * t / m.
+  var MASS = 0.43, RADIUS = 0.11, AREA = Math.PI * RADIUS * RADIUS;
+  var CD = 0.25, RHO = 1.2, CONTACT = 0.01, Y0 = 0.25, DT = 0.004;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $("cv"), ctx = cv.getContext("2d");
+  var els = {
+    angle: $("angle"), force: $("force"), planet: $("planet"), rate: $("rate"), drag: $("drag"),
+    angleOut: $("angleOut"), forceOut: $("forceOut"), speedSub: $("speedSub"), note: $("note"),
+    sRange: $("sRange"), sApex: $("sApex"), sTof: $("sTof"), sVland: $("sVland"), logBody: $("logBody")
+  };
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function simulate(angleDeg, force, g, drag) {
+    var a = angleDeg * Math.PI / 180;
+    var v0 = force * CONTACT / MASS;
+    var x = 0, y = Y0, vx = v0 * Math.cos(a), vy = v0 * Math.sin(a), t = 0;
+    var k = drag ? 0.5 * RHO * CD * AREA / MASS : 0;
+    var pts = [{ t: 0, x: 0, h: Y0 - RADIUS, vx: vx, vy: vy }];
+    var apex = Y0 - RADIUS;
+    while (t < 90) {
+      var sp = Math.sqrt(vx * vx + vy * vy);
+      vx += -k * sp * vx * DT;
+      vy += (-g - k * sp * vy) * DT;
+      var px = x, py = y;
+      x += vx * DT; y += vy * DT; t += DT;
+      if (y <= RADIUS && vy < 0) {
+        var f = (py - RADIUS) / (py - y);
+        var lx = px + (x - px) * f;
+        pts.push({ t: t - DT + DT * f, x: lx, h: 0, vx: vx, vy: vy });
+        break;
+      }
+      if (y - RADIUS > apex) apex = y - RADIUS;
+      pts.push({ t: t, x: x, h: y - RADIUS, vx: vx, vy: vy });
+    }
+    var last = pts[pts.length - 1];
+    return {
+      pts: pts, range: last.x, apex: apex, tof: last.t, v0: v0,
+      vland: Math.sqrt(last.vx * last.vx + last.vy * last.vy),
+      angle: angleDeg, force: force, g: g, drag: drag
+    };
+  }
+
+  function pointAt(sim, t) {
+    var pts = sim.pts;
+    if (t >= sim.tof) return pts[pts.length - 1];
+    var i = Math.min(pts.length - 2, Math.max(0, Math.floor(t / DT)));
+    var p = pts[i], q = pts[i + 1];
+    var span = q.t - p.t || DT;
+    var f = Math.min(1, Math.max(0, (t - p.t) / span));
+    return { t: t, x: p.x + (q.x - p.x) * f, h: p.h + (q.h - p.h) * f, vx: p.vx + (q.vx - p.vx) * f, vy: p.vy + (q.vy - p.vy) * f, i: i };
+  }
+
+  var state = { preview: null, kicks: [], nextId: 1 };
+  var view = { s: 10, target: 10, W: 0, H: 0, dpr: 1 };
+  var dirty = true, lastFrame = 0;
+
+  function fmt(n, d) { return n.toFixed(d); }
+
+  function readInputs() {
+    return { angle: +els.angle.value, force: +els.force.value, g: +els.planet.value, drag: els.drag.checked };
+  }
+
+  function refreshPreview() {
+    var p = readInputs();
+    state.preview = simulate(p.angle, p.force, p.g, p.drag);
+    var s = state.preview;
+    els.angleOut.innerHTML = p.angle + "<small>°</small>";
+    els.forceOut.innerHTML = p.force + "<small>N</small>";
+    els.speedSub.textContent = "Ball leaves the boot at " + fmt(s.v0, 1) + " m/s (" + fmt(s.v0 * 3.6, 0) + " km/h)";
+    els.sRange.textContent = fmt(s.range, 1);
+    els.sApex.textContent = fmt(s.apex, 1);
+    els.sTof.textContent = fmt(s.tof, 2);
+    els.sVland.textContent = fmt(s.vland * 3.6, 0);
+    cv.setAttribute("aria-label", "Side view. Current settings send the ball " + fmt(s.range, 1) + " metres, peaking at " + fmt(s.apex, 1) + " metres.");
+    dirty = true;
+    kickLoop();
+  }
+
+  function renderLog() {
+    if (!state.kicks.length) {
+      els.logBody.innerHTML = '<p class="empty">No kicks yet. Press the button to take the first one.</p>';
+      return;
+    }
+    var bestR = Math.max.apply(null, state.kicks.map(function (k) { return k.range; }));
+    var rows = state.kicks.slice().reverse().map(function (k) {
+      return '<tr' + (k.range === bestR ? ' class="best"' : '') + '><td>#' + k.id + '</td><td>' + k.angle + '°</td><td>' + k.force + ' N</td><td>' + fmt(k.range, 1) + ' m</td></tr>';
+    }).join("");
+    els.logBody.innerHTML = '<table><thead><tr><th>Kick</th><th>Angle</th><th>Force</th><th>Range</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  function takeKick() {
+    var p = readInputs();
+    var sim = simulate(p.angle, p.force, p.g, p.drag);
+    sim.id = state.nextId++;
+    sim.t = 0;
+    sim.done = false;
+    state.kicks.push(sim);
+    if (state.kicks.length > 8) state.kicks.shift();
+    renderLog();
+    els.note.textContent = "";
+    dirty = true;
+    kickLoop();
+  }
+
+  function findBest() {
+    var p = readInputs(), bestA = 1, bestR = -1;
+    for (var a = 1; a <= 89; a++) {
+      var r = simulate(a, p.force, p.g, p.drag).range;
+      if (r > bestR) { bestR = r; bestA = a; }
+    }
+    els.angle.value = bestA;
+    refreshPreview();
+    els.note.textContent = "At " + p.force + " N the longest kick leaves at " + bestA + "°, landing " + fmt(bestR, 1) + " m away" +
+      (p.drag ? ". Air resistance pulls the best angle below 45°." : ". With no air, the best angle is 45° at ground level; here it is slightly lower because the ball starts above the ground.");
+  }
+
+  /* ---------- drawing ---------- */
+  function colors() {
+    var cs = getComputedStyle(document.documentElement), o = {};
+    ["sky-a", "sky-b", "grass", "grass-alt", "grid", "ink", "trail", "accent", "ball", "ball-ink", "font-body"].forEach(function (n) {
+      o[n] = cs.getPropertyValue("--" + n).trim();
+    });
+    return o;
+  }
+
+  function niceStep(s) {
+    var steps = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * s >= 64) return steps[i];
+    return 1000;
+  }
+
+  function resize() {
+    var r = cv.parentNode.getBoundingClientRect();
+    view.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    view.W = Math.max(10, r.width); view.H = Math.max(10, r.height);
+    cv.width = Math.round(view.W * view.dpr);
+    cv.height = Math.round(view.H * view.dpr);
+    computeTarget(true);
+    dirty = true;
+    kickLoop();
+  }
+
+  var LEFT = 52, BAND = 44, TOP = 22;
+
+  function computeTarget(snap) {
+    var xmax = 30, hmax = 6;
+    var all = state.kicks.concat(state.preview ? [state.preview] : []);
+    all.forEach(function (k) { if (k.range > xmax) xmax = k.range; if (k.apex > hmax) hmax = k.apex; });
+    var sx = (view.W - LEFT - 28) / (xmax * 1.04);
+    var sy = (view.H - BAND - TOP) / (hmax * 1.18 + 0.6);
+    view.target = Math.min(sx, sy);
+    if (snap || reduceMotion) view.s = view.target;
+  }
+
+  function draw(c) {
+    var W = view.W, H = view.H, s = view.s;
+    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    var gy = H - BAND;
+    var rpx = Math.max(6, RADIUS * s);
+    var ox = LEFT;
+    var sky = ctx.createLinearGradient(0, 0, 0, gy);
+    sky.addColorStop(0, c["sky-a"]); sky.addColorStop(1, c["sky-b"]);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, gy);
+
+    var step = niceStep(s);
+    ctx.font = "11px " + c["font-body"];
+    ctx.textBaseline = "middle";
+
+    // ground band with mowing stripes
+    ctx.fillStyle = c.grass; ctx.fillRect(0, gy, W, BAND);
+    var n0 = 0;
+    ctx.fillStyle = c["grass-alt"];
+    for (var wx = 0; ox + wx * s < W + step * s; wx += step) {
+      if ((n0++ % 2) === 1) ctx.fillRect(ox + wx * s - step * s, gy, step * s, BAND);
+    }
+
+    // height gridlines + labels
+    ctx.textAlign = "right";
+    ctx.fillStyle = c.ink;
+    for (var h = step; gy - rpx * 2 - h * s > 4; h += step) {
+      var yy = gy - h * s;
+      ctx.fillStyle = c.grid; ctx.fillRect(LEFT - 6, yy, W - LEFT + 6, 1);
+      ctx.fillStyle = c.ink; ctx.fillText(h + " m", LEFT - 10, yy);
+    }
+    // distance ticks
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffffcc";
+    for (var d = 0; ox + d * s < W - 10; d += step) {
+      ctx.fillRect(ox + d * s, gy, 1, 6);
+      ctx.fillText(d + " m", ox + d * s, gy + 20);
+    }
+    ctx.fillStyle = c.ink; ctx.fillRect(0, gy - 1, W, 2);
+
+    function X(wxv) { return ox + wxv * s; }
+    function Y(hv) { return gy - rpx - hv * s; }
+
+    // preview path + landing marker
+    var pv = state.preview;
+    if (pv) {
+      ctx.save();
+      ctx.setLineDash([5, 6]);
+      ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      for (var i = 0; i < pv.pts.length; i += 3) {
+        var p = pv.pts[i];
+        if (i === 0) ctx.moveTo(X(p.x), Y(p.h)); else ctx.lineTo(X(p.x), Y(p.h));
+      }
+      ctx.lineTo(X(pv.range), Y(0));
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = c.accent;
+      ctx.beginPath(); ctx.arc(X(pv.range), gy, 5, 0, Math.PI * 2); ctx.fill();
+      // aim arrow
+      var ang = pv.angle * Math.PI / 180, len = 26 + (pv.force / 1500) * 46;
+      var ax = X(0), ay = Y(0.14), bx = ax + Math.cos(ang) * len, by = ay - Math.sin(ang) * len;
+      ctx.strokeStyle = c.accent; ctx.fillStyle = c.accent; ctx.lineWidth = 3; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx - Math.cos(ang - 0.45) * 10, by + Math.sin(ang - 0.45) * 10);
+      ctx.lineTo(bx - Math.cos(ang + 0.45) * 10, by + Math.sin(ang + 0.45) * 10);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // kicks
+    var latest = state.kicks.length ? state.kicks[state.kicks.length - 1] : null;
+    state.kicks.forEach(function (k, idx) {
+      var isLatest = k === latest;
+      var age = state.kicks.length - 1 - idx;
+      var alpha = isLatest ? 1 : Math.max(0.22, 0.5 - age * 0.06);
+      var pos = pointAt(k, k.t);
+      var upto = k.done ? k.pts.length - 1 : (pos.i || 0);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = c.trail; ctx.lineWidth = isLatest ? 3 : 2; ctx.lineJoin = "round";
+      ctx.beginPath();
+      for (var j = 0; j <= upto; j += 3) {
+        var q = k.pts[j];
+        if (j === 0) ctx.moveTo(X(q.x), Y(q.h)); else ctx.lineTo(X(q.x), Y(q.h));
+      }
+      ctx.lineTo(X(pos.x), Y(pos.h));
+      ctx.stroke();
+      if (k.done) {
+        ctx.fillStyle = c.trail;
+        ctx.beginPath(); ctx.arc(X(k.range), gy, 4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      if (isLatest) {
+        // ball
+        var bx2 = X(pos.x), by2 = Y(pos.h);
+        ctx.save();
+        ctx.translate(bx2, by2);
+        ctx.rotate(pos.x / RADIUS * 0.5);
+        ctx.fillStyle = c.ball; ctx.strokeStyle = c["ball-ink"]; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, 0, rpx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c["ball-ink"];
+        ctx.beginPath();
+        for (var m = 0; m < 5; m++) {
+          var th = -Math.PI / 2 + m * 2 * Math.PI / 5;
+          var px2 = Math.cos(th) * rpx * 0.42, py2 = Math.sin(th) * rpx * 0.42;
+          if (m === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+        }
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+        // HUD
+        ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        ctx.font = "600 13px " + c["font-body"];
+        ctx.fillStyle = c.ink;
+        var spd = Math.sqrt(pos.vx * pos.vx + pos.vy * pos.vy) * 3.6;
+        var msg = k.done
+          ? "Kick #" + k.id + " landed " + fmt(k.range, 1) + " m away after " + fmt(k.tof, 2) + " s"
+          : "Kick #" + k.id + ":  " + fmt(pos.x, 1) + " m out,  " + fmt(pos.h, 1) + " m high,  " + fmt(spd, 0) + " km/h";
+        ctx.fillText(msg, LEFT + 6, 18);
+        ctx.textBaseline = "middle";
+      }
+    });
+  }
+
+  function frame(now) {
+    var dt = Math.min(0.05, (now - lastFrame) / 1000 || 0.016);
+    lastFrame = now;
+    var rate = +els.rate.value;
+    var moving = false;
+    state.kicks.forEach(function (k) {
+      if (!k.done) {
+        k.t += dt * rate;
+        if (k.t >= k.tof) { k.t = k.tof; k.done = true; }
+        moving = true;
+      }
+    });
+    computeTarget(false);
+    var diff = Math.abs(view.target - view.s);
+    if (diff > view.s * 0.002) { view.s += (view.target - view.s) * 0.18; moving = true; }
+    else view.s = view.target;
+    if (moving || dirty) { draw(colors()); dirty = false; }
+    if (moving) requestAnimationFrame(frame); else looping = false;
+  }
+
+  var looping = false;
+  function kickLoop() {
+    if (looping) return;
+    looping = true;
+    lastFrame = performance.now();
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- wiring ---------- */
+  ["angle", "force", "planet", "drag"].forEach(function (id) { els[id].addEventListener("input", refreshPreview); });
+  els.planet.addEventListener("change", refreshPreview);
+  els.drag.addEventListener("change", refreshPreview);
+  $("kick").addEventListener("click", takeKick);
+  $("best").addEventListener("click", findBest);
+  $("clear").addEventListener("click", function () {
+    state.kicks = []; state.nextId = 1; els.note.textContent = "";
+    renderLog(); dirty = true; kickLoop();
+  });
+
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv.parentNode);
+  window.addEventListener("resize", resize);
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var onTheme = function () { dirty = true; kickLoop(); };
+    if (mq.addEventListener) mq.addEventListener("change", onTheme);
+    new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+
+  refreshPreview();
+  resize();
+  // Start with one kick already in the air so the first view shows the page doing its job.
+  takeKick();
+})();
+</script>
+
+</body></html>
