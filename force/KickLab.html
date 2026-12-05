@@ -449,6 +449,56 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
     function X(wxv) { return ox + wxv * s; }
     function Y(hv) { return gy - rpx - hv * s; }
 
+    // Human model shown preparing the opening kick.
+    var playerScale = Math.max(0.72, Math.min(1.15, rpx / 12));
+    var px = ox - 34 * playerScale;
+    var py = gy;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(playerScale, playerScale);
+
+    var skin = c["ink"];
+    var top = c["accent"];
+    var shorts = c["ball-ink"];
+    var boot = c["ball-ink"];
+
+    // Hair and head, with a ponytail to give the player a distinctly feminine silhouette.
+    ctx.fillStyle = "#9a5a2f";
+    ctx.beginPath(); ctx.arc(0, -87, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = skin;
+    ctx.beginPath(); ctx.arc(0, -89, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-7, -77, 6, 0, Math.PI * 2); ctx.fill();
+
+    // Torso and shorts.
+    ctx.fillStyle = top;
+    ctx.beginPath();
+    ctx.moveTo(-10, -72); ctx.lineTo(10, -72);
+    ctx.quadraticCurveTo(15, -58, 10, -46);
+    ctx.lineTo(-10, -46);
+    ctx.quadraticCurveTo(-15, -58, -10, -72);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = shorts;
+    ctx.beginPath(); ctx.moveTo(-10, -48); ctx.lineTo(10, -48); ctx.lineTo(13, -36); ctx.lineTo(-13, -36); ctx.closePath(); ctx.fill();
+
+    // Bent support leg.
+    ctx.strokeStyle = skin; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(-7, -37); ctx.lineTo(-12, -20); ctx.lineTo(-8, -3); ctx.stroke();
+    ctx.fillStyle = boot;
+    ctx.beginPath(); ctx.roundRect(-15, -7, 18, 7, 3); ctx.fill();
+
+    // Raised kicking leg reaching toward the ball at the origin.
+    ctx.strokeStyle = skin; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(7, -37); ctx.lineTo(18, -21); ctx.lineTo(33, -11); ctx.stroke();
+    ctx.fillStyle = boot;
+    ctx.beginPath(); ctx.roundRect(28, -15, 23, 8, 3); ctx.fill();
+
+    // Arms balance the kicking pose.
+    ctx.strokeStyle = skin; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(-10, -68); ctx.lineTo(-20, -51); ctx.lineTo(-17, -38); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(10, -68); ctx.lineTo(18, -54); ctx.lineTo(14, -42); ctx.stroke();
+    ctx.restore();
+
     // preview path + landing marker
     var pv = state.preview;
     if (pv) {
@@ -506,16 +556,79 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
         ctx.save();
         ctx.translate(bx2, by2);
         ctx.rotate(pos.x / RADIUS * 0.5);
-        ctx.fillStyle = c.ball; ctx.strokeStyle = c["ball-ink"]; ctx.lineWidth = 1.5;
+
+        ctx.fillStyle = c.ball;
+        ctx.strokeStyle = c["ball-ink"];
+        ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(0, 0, rpx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = c["ball-ink"];
-        ctx.beginPath();
-        for (var m = 0; m < 5; m++) {
-          var th = -Math.PI / 2 + m * 2 * Math.PI / 5;
-          var px2 = Math.cos(th) * rpx * 0.42, py2 = Math.sin(th) * rpx * 0.42;
-          if (m === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+
+        ctx.save();
+        ctx.beginPath(); ctx.arc(0, 0, rpx - 1, 0, Math.PI * 2); ctx.clip();
+
+        var pentagon = function (cx, cy, pr, rotation) {
+          ctx.beginPath();
+          for (var v = 0; v < 5; v++) {
+            var pa = rotation + v * 2 * Math.PI / 5;
+            var px = cx + Math.cos(pa) * pr;
+            var py = cy + Math.sin(pa) * pr;
+            if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        };
+
+        // Truncated-icosahedron projection: a mostly-white ball with a center
+        // pentagon, its surrounding white hexagons, and a sparse outer ring.
+        ctx.strokeStyle = c["ball-ink"];
+        ctx.lineWidth = Math.max(0.65, rpx * 0.012);
+
+        var hexagon = function (cx, cy, hr, rotation) {
+          ctx.beginPath();
+          for (var v = 0; v < 6; v++) {
+            var ha = rotation + v * Math.PI / 3;
+            var hx = cx + Math.cos(ha) * hr;
+            var hy = cy + Math.sin(ha) * hr;
+            if (v === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+          }
+          ctx.closePath();
+        };
+
+        ctx.fillStyle = c.ball;
+        for (var h = 0; h < 5; h++) {
+          var hexAngle = -Math.PI / 2 + h * 2 * Math.PI / 5;
+          hexagon(
+            Math.cos(hexAngle) * rpx * 0.47,
+            Math.sin(hexAngle) * rpx * 0.47,
+            rpx * 0.30,
+            hexAngle
+          );
+          ctx.fill();
+          ctx.stroke();
         }
-        ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = c["ball-ink"];
+        pentagon(0, 0, rpx * 0.21, -Math.PI / 2);
+        ctx.fill();
+        ctx.stroke();
+
+        for (var p = 0; p < 5; p++) {
+          var pa = -Math.PI / 2 + p * 2 * Math.PI / 5;
+          pentagon(
+            Math.cos(pa) * rpx * 0.72,
+            Math.sin(pa) * rpx * 0.72,
+            rpx * 0.16,
+            pa + Math.PI / 2
+          );
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Subtle curved edge lines help the white panels read as a stitched ball.
+        ctx.strokeStyle = c["ball-ink"];
+        ctx.globalAlpha = 0.24;
+        ctx.beginPath();
+        ctx.arc(0, 0, rpx * 0.84, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
         ctx.restore();
         // HUD
         ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
