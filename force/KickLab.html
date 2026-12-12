@@ -216,7 +216,18 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
       <div class="ctl">
         <label for="force">Kick force <output id="forceOut" for="force"></output></label>
         <input id="force" type="range" min="100" max="1500" step="10" value="900">
+        <label class="field" for="forcePreset">Estimated player force
+          <select id="forcePreset">
+            <option value="custom" selected>Custom slider value</option>
+            <option value="1400">Roberto Carlos - 1,400 N</option>
+            <option value="1200">Ronald Koeman - 1,200 N</option>
+            <option value="1100">David Beckham - 1,100 N</option>
+            <option value="320">8 year old kid - 320 N</option>
+            <option value="950">Marta (Brasil) - 950 N</option>
+          </select>
+        </label>
         <div class="sub" id="speedSub"></div>
+        <div class="sub">Player forces are educational estimates; actual force varies with technique and strike.</div>
       </div>
       <div class="row2">
         <label class="field" for="planet">Gravity
@@ -270,7 +281,7 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
   var cv = $("cv"), ctx = cv.getContext("2d");
   var els = {
     angle: $("angle"), force: $("force"), planet: $("planet"), rate: $("rate"), drag: $("drag"), model: $("model"),
-    angleOut: $("angleOut"), forceOut: $("forceOut"), speedSub: $("speedSub"), note: $("note"),
+    forcePreset: $("forcePreset"), angleOut: $("angleOut"), forceOut: $("forceOut"), speedSub: $("speedSub"), note: $("note"),
     sRange: $("sRange"), sApex: $("sApex"), sTof: $("sTof"), sVland: $("sVland"), logBody: $("logBody")
   };
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -722,6 +733,15 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
 
   /* ---------- wiring ---------- */
   ["angle", "force", "planet", "drag"].forEach(function (id) { els[id].addEventListener("input", refreshPreview); });
+  els.force.addEventListener("input", function () {
+    els.forcePreset.value = "custom";
+  });
+  els.forcePreset.addEventListener("change", function () {
+    if (els.forcePreset.value !== "custom") {
+      els.force.value = els.forcePreset.value;
+      refreshPreview();
+    }
+  });
   els.model.addEventListener("change", function () { dirty = true; kickLoop(); });
   els.planet.addEventListener("change", refreshPreview);
   els.drag.addEventListener("change", refreshPreview);
