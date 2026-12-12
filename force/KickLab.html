@@ -90,6 +90,33 @@ header h1 {
   text-wrap: balance;
 }
 header p { margin: 0; color: var(--muted); max-width: 62ch; }
+.language-switch {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  z-index: 20;
+  width: auto;
+}
+.language-switch select {
+  width: auto;
+  min-width: 74px;
+  padding: 7px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 2px 10px #00000012;
+  cursor: pointer;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 .main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
 .left { display: grid; gap: 14px; min-width: 0; }
@@ -191,34 +218,42 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
 </style>
 
 <div class="wrap">
+  <div class="language-switch">
+    <label for="language" class="sr-only" id="languageLabel">Language</label>
+    <select id="language" aria-labelledby="languageLabel">
+      <option value="en" selected>🇬🇧 English</option>
+      <option value="de">🇩🇪 Deutsch</option>
+      <option value="es">🇻🇪 Español</option>
+    </select>
+  </div>
   <header>
-    <h1>Kick Lab by Karsten and David</h1>
-    <p>Watch the model kick the football and see how far away it lands. Switch air resistance on and off to see what the atmosphere takes away, also play with the gravity of different planets/moons.</p>    
+    <h1 data-i18n="title">Kick Lab by Karsten and David</h1>
+    <p data-i18n="intro">Watch the model kick the football and see how far away it lands. Switch air resistance on and off to see what the atmosphere takes away, also play with the gravity of different planets/moons.</p>
   </header>
 
   <div class="main">
     <div class="left">
       <div class="stage"><canvas id="cv" role="img" aria-label="Side view of a soccer ball flight path"></canvas></div>
-      <div class="stats" aria-label="Predicted result for the current settings">
-        <div class="stat hero"><div class="k">Range</div><div class="v"><span id="sRange">0</span><span class="u">m</span></div></div>
-        <div class="stat"><div class="k">Peak height</div><div class="v"><span id="sApex">0</span><span class="u">m</span></div></div>
-        <div class="stat"><div class="k">Time in air</div><div class="v"><span id="sTof">0</span><span class="u">s</span></div></div>
-        <div class="stat"><div class="k">Landing speed</div><div class="v"><span id="sVland">0</span><span class="u">km/h</span></div></div>
+      <div class="stats" id="stats" aria-label="Predicted result for the current settings">
+        <div class="stat hero"><div class="k" data-i18n="range">Range</div><div class="v"><span id="sRange">0</span><span class="u">m</span></div></div>
+        <div class="stat"><div class="k" data-i18n="peak">Peak height</div><div class="v"><span id="sApex">0</span><span class="u">m</span></div></div>
+        <div class="stat"><div class="k" data-i18n="time">Time in air</div><div class="v"><span id="sTof">0</span><span class="u">s</span></div></div>
+        <div class="stat"><div class="k" data-i18n="landingSpeed">Landing speed</div><div class="v"><span id="sVland">0</span><span class="u">km/h</span></div></div>
       </div>
     </div>
 
     <aside class="rail">
       <div class="ctl">
-        <label for="angle">Kick angle <output id="angleOut" for="angle"></output></label>
+        <label for="angle"><span data-i18n="kickAngle">Kick angle</span> <output id="angleOut" for="angle"></output></label>
         <input id="angle" type="range" min="1" max="89" step="1" value="35">
-        <div class="sub">0° is a ground-hugging drive, 90° is straight up.</div>
+        <div class="sub" data-i18n="angleHint">0° is a ground-hugging drive, 90° is straight up.</div>
       </div>
       <div class="ctl">
-        <label for="force">Kick force <output id="forceOut" for="force"></output></label>
+        <label for="force"><span data-i18n="kickForce">Kick force</span> <output id="forceOut" for="force"></output></label>
         <input id="force" type="range" min="100" max="2600" step="10" value="900">
-        <label class="field" for="forcePreset">Estimated player force
+        <label class="field" for="forcePreset"><span data-i18n="estimatedForce">Estimated player force</span>
           <select id="forcePreset">
-            <option value="custom" selected>Custom slider value</option>
+            <option value="custom" selected data-i18n="customForce">Custom slider value</option>
             <option value="2400">Roberto Carlos - 2,400 N</option>
             <option value="2000">Ronald Koeman - 2,000 N</option>
             <option value="1800">David Beckham - 1,800 N</option>
@@ -227,45 +262,45 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
           </select>
         </label>
         <div class="sub" id="speedSub"></div>
-        <div class="sub">Player forces are educational estimates; actual force varies with technique and strike.</div>
-        <div class="sub">Calibrated to <a href="https://physicsworld.com/a/the-physics-of-football/" target="_blank" rel="noopener">Physics World</a>: a hard free kick is about 25–30 m/s (70 mph). The model also represents professional long kicks reaching roughly 50–80 m. Spin and the Magnus curve are not included in this side-view model.</div>
+        <div class="sub" data-i18n="forceDisclaimer">Player forces are educational estimates; actual force varies with technique and strike.</div>
+        <div class="sub" id="physicsNote" data-i18n-html="physics"></div>
       </div>
       <div class="row2">
-        <label class="field" for="planet">Gravity
+        <label class="field" for="planet"><span data-i18n="gravity">Gravity</span>
           <select id="planet">
-            <option value="9.81" selected>Earth, 9.81 m/s²</option>
-            <option value="3.71">Mars, 3.71 m/s²</option>
-            <option value="1.62">Moon, 1.62 m/s²</option>
-            <option value="24.79">Jupiter, 24.79 m/s²</option>
-            <option value="1.35">Titan, 1.35 m/s²</option>
+            <option value="9.81" selected data-i18n="earth">Earth, 9.81 m/s²</option>
+            <option value="3.71" data-i18n="mars">Mars, 3.71 m/s²</option>
+            <option value="1.62" data-i18n="moon">Moon, 1.62 m/s²</option>
+            <option value="24.79" data-i18n="jupiter">Jupiter, 24.79 m/s²</option>
+            <option value="1.35" data-i18n="titan">Titan, 1.35 m/s²</option>
           </select>
         </label>
-        <label class="field" for="rate">Playback
+        <label class="field" for="rate"><span data-i18n="playback">Playback</span>
           <select id="rate">
-            <option value="1" selected>Real time</option>
-            <option value="0.4">Slow motion</option>
-            <option value="3">Fast forward</option>
+            <option value="1" selected data-i18n="realTime">Real time</option>
+            <option value="0.4" data-i18n="slowMotion">Slow motion</option>
+            <option value="3" data-i18n="fastForward">Fast forward</option>
           </select>
         </label>
       </div>
-      <label class="check" for="drag"><input id="drag" type="checkbox" checked> Air resistance</label>
-      <label class="field" for="model">Kicker model
+      <label class="check" for="drag"><input id="drag" type="checkbox" checked> <span data-i18n="airResistance">Air resistance</span></label>
+      <label class="field" for="model"><span data-i18n="kickerModel">Kicker model</span>
         <select id="model">
-          <option value="woman" selected>Woman</option>
-          <option value="alien">Alien</option>
-          <option value="shark">Shark</option>
-          <option value="dog">Dog</option>
+          <option value="woman" selected data-i18n="woman">Woman</option>
+          <option value="alien" data-i18n="alien">Alien</option>
+          <option value="shark" data-i18n="shark">Shark</option>
+          <option value="dog" data-i18n="dog">Dog</option>
         </select>
       </label>
       <div class="btns">
-        <button class="primary" id="kick" type="button">Kick the ball</button>
-        <button class="small" id="best" type="button">Find best angle</button>
-        <button class="small" id="clear" type="button">Clear kicks</button>
+        <button class="primary" id="kick" type="button" data-i18n="kickBall">Kick the ball</button>
+        <button class="small" id="best" type="button" data-i18n="findBest">Find best angle</button>
+        <button class="small" id="clear" type="button" data-i18n="clearKicks">Clear kicks</button>
       </div>
       <p id="note" aria-live="polite"></p>
       <div class="log">
-        <h2>Your kicks</h2>
-        <div id="logBody"><p class="empty">No kicks yet. Press the button to take the first one.</p></div>
+        <h2 data-i18n="yourKicks">Your kicks</h2>
+        <div id="logBody"><p class="empty" data-i18n="noKicks">No kicks yet. Press the button to take the first one.</p></div>
       </div>
     </aside>
   </div>
@@ -284,11 +319,68 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
   var $ = function (id) { return document.getElementById(id); };
   var cv = $("cv"), ctx = cv.getContext("2d");
   var els = {
-    angle: $("angle"), force: $("force"), planet: $("planet"), rate: $("rate"), drag: $("drag"), model: $("model"),
+    angle: $("angle"), force: $("force"), planet: $("planet"), rate: $("rate"), drag: $("drag"), model: $("model"), language: $("language"),
     forcePreset: $("forcePreset"), angleOut: $("angleOut"), forceOut: $("forceOut"), speedSub: $("speedSub"), note: $("note"),
-    sRange: $("sRange"), sApex: $("sApex"), sTof: $("sTof"), sVland: $("sVland"), logBody: $("logBody")
+    sRange: $("sRange"), sApex: $("sApex"), sTof: $("sTof"), sVland: $("sVland"), logBody: $("logBody"), stats: $("stats"),
+    physicsNote: $("physicsNote")
   };
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var translations = {
+    en: {
+      title:"Kick Lab by Karsten and David", intro:"Watch the model kick the football and see how far away it lands. Switch air resistance on and off to see what the atmosphere takes away, also play with the gravity of different planets/moons.",
+      range:"Range", peak:"Peak height", time:"Time in air", landingSpeed:"Landing speed", kickAngle:"Kick angle",
+      angleHint:"0° is a ground-hugging drive, 90° is straight up.", kickForce:"Kick force", estimatedForce:"Estimated player force",
+      customForce:"Custom slider value", kid:"8 year old kid", forceDisclaimer:"Player forces are educational estimates; actual force varies with technique and strike.",
+      gravity:"Gravity", earth:"Earth, 9.81 m/s²", mars:"Mars, 3.71 m/s²", moon:"Moon, 1.62 m/s²", jupiter:"Jupiter, 24.79 m/s²", titan:"Titan, 1.35 m/s²",
+      playback:"Playback", realTime:"Real time", slowMotion:"Slow motion", fastForward:"Fast forward", airResistance:"Air resistance",
+      kickerModel:"Kicker model", woman:"Woman", alien:"Alien", shark:"Shark", dog:"Dog", kickBall:"Kick the ball", findBest:"Find best angle", clearKicks:"Clear kicks",
+      yourKicks:"Your kicks", noKicks:"No kicks yet. Press the button to take the first one.", language:"Language",
+      predicted:"Predicted result for the current settings", canvas:"Side view of a soccer ball flight path",
+      speed:"Ball leaves the boot at ", kickLog:"Kick", angle:"Angle", force:"Force", logRange:"Range",
+      ariaCanvas:"Side view. Current settings send the ball ", peakText:" metres, peaking at ",
+      landed:" landed ", away:" m away after ", out:" m out, ", high:" m high, ",
+      bestAt:"At ", longest:" N the longest kick leaves at ", landing:"°, landing ", mAway:" m away",
+      dragBest:"°. Air resistance pulls the best angle below 45°.",
+      noDragBest:"°. With no air, the best angle is 45° at ground level; here it is slightly lower because the ball starts above the ground.",
+      physics:"Calibrated to <a href=\"https://physicsworld.com/a/the-physics-of-football/\" target=\"_blank\" rel=\"noopener\">Physics World</a>: a hard free kick is about 25–30 m/s (70 mph). The model also represents professional long kicks reaching roughly 50–80 m. Spin and the Magnus curve are not included in this side-view model."
+    },
+    de: {
+      title:"Kick-Labor von Karsten und David", intro:"Beobachte, wie der Ball fliegt, und sieh, wie weit er landet. Schalte den Luftwiderstand ein oder aus und teste die Schwerkraft verschiedener Planeten und Monde.",
+      range:"Weite", peak:"Höchsthöhe", time:"Flugdauer", landingSpeed:"Landegeschwindigkeit", kickAngle:"Abschusswinkel",
+      angleHint:"0° ist ein flacher Schuss, 90° geht senkrecht nach oben.", kickForce:"Schusskraft", estimatedForce:"Geschätzte Spieler-Schusskraft",
+      customForce:"Eigener Schiebereglerwert", kid:"8 Jahre altes Kind", forceDisclaimer:"Spielerkräfte sind Bildungs-Schätzungen; die tatsächliche Kraft hängt von Technik und Ballkontakt ab.",
+      gravity:"Schwerkraft", earth:"Erde, 9,81 m/s²", mars:"Mars, 3,71 m/s²", moon:"Mond, 1,62 m/s²", jupiter:"Jupiter, 24,79 m/s²", titan:"Titan, 1,35 m/s²",
+      playback:"Wiedergabe", realTime:"Echtzeit", slowMotion:"Zeitlupe", fastForward:"Schneller Vorlauf", airResistance:"Luftwiderstand",
+      kickerModel:"Spielermodell", woman:"Frau", alien:"Alien", shark:"Hai", dog:"Hund", kickBall:"Ball schießen", findBest:"Bester Winkel", clearKicks:"Schüsse löschen",
+      yourKicks:"Deine Schüsse", noKicks:"Noch keine Schüsse. Drücke die Taste für den ersten Schuss.", language:"Sprache",
+      predicted:"Vorhergesagtes Ergebnis für die aktuellen Einstellungen", canvas:"Seitenansicht eines Fußballflugs",
+      speed:"Der Ball verlässt den Schuh mit ", kickLog:"Schuss", angle:"Winkel", force:"Kraft", logRange:"Weite",
+      ariaCanvas:"Seitenansicht. Mit den aktuellen Einstellungen fliegt der Ball ", peakText:" Meter weit und erreicht ",
+      landed:" landete ", away:" m entfernt nach ", out:" m weit, ", high:" m hoch, ",
+      bestAt:"Mit ", longest:" N verlässt der längste Schuss den Fußballer mit ", landing:"° und landet ", mAway:" m entfernt",
+      dragBest:"°. Luftwiderstand verschiebt den besten Winkel unter 45°.",
+      noDragBest:"°. Ohne Luft ist der beste Winkel 45° auf Bodenniveau; hier ist er etwas niedriger, weil der Ball über dem Boden startet.",
+      physics:"Kalibriert mit <a href=\"https://physicsworld.com/a/the-physics-of-football/\" target=\"_blank\" rel=\"noopener\">Physics World</a>: ein harter Freistoß erreicht etwa 25–30 m/s (70 mph). Das Modell bildet auch weite Profischüsse von rund 50–80 m ab. Drall und Magnus-Kurve sind in dieser Seitenansicht nicht enthalten."
+    },
+    es: {
+      title:"Laboratorio de tiros de Karsten y David", intro:"Observa el modelo del balón y mira hasta dónde llega. Activa o desactiva la resistencia del aire y prueba la gravedad de distintos planetas y lunas.",
+      range:"Distancia", peak:"Altura máxima", time:"Tiempo en el aire", landingSpeed:"Velocidad de aterrizaje", kickAngle:"Ángulo del tiro",
+      angleHint:"0° es un tiro rasante y 90° va directamente hacia arriba.", kickForce:"Fuerza del tiro", estimatedForce:"Fuerza estimada del jugador",
+      customForce:"Valor personalizado", kid:"Niño de 8 años", forceDisclaimer:"Las fuerzas de los jugadores son estimaciones educativas; la fuerza real varía según la técnica y el contacto.",
+      gravity:"Gravedad", earth:"Tierra, 9,81 m/s²", mars:"Marte, 3,71 m/s²", moon:"Luna, 1,62 m/s²", jupiter:"Júpiter, 24,79 m/s²", titan:"Titán, 1,35 m/s²",
+      playback:"Reproducción", realTime:"Tiempo real", slowMotion:"Cámara lenta", fastForward:"Avance rápido", airResistance:"Resistencia del aire",
+      kickerModel:"Modelo de pateador", woman:"Mujer", alien:"Alienígena", shark:"Tiburón", dog:"Perro", kickBall:"Patear el balón", findBest:"Encontrar mejor ángulo", clearKicks:"Borrar tiros",
+      yourKicks:"Tus tiros", noKicks:"Todavía no hay tiros. Pulsa el botón para hacer el primero.", language:"Idioma",
+      predicted:"Resultado previsto con la configuración actual", canvas:"Vista lateral del vuelo de un balón de fútbol",
+      speed:"El balón sale del pie a ", kickLog:"Tiro", angle:"Ángulo", force:"Fuerza", logRange:"Distancia",
+      ariaCanvas:"Vista lateral. Con la configuración actual el balón llega a ", peakText:" metros y alcanza ",
+      landed:" aterrizó ", away:" m más lejos después de ", out:" m fuera, ", high:" m de altura, ",
+      bestAt:"Con ", longest:" N, el tiro más largo sale con ", landing:"° y aterriza a ", mAway:" m",
+      dragBest:"°. La resistencia del aire reduce el mejor ángulo por debajo de 45°.",
+      noDragBest:"°. Sin aire, el mejor ángulo es 45° desde el suelo; aquí es algo menor porque el balón empieza por encima del suelo.",
+      physics:"Calibrado con <a href=\"https://physicsworld.com/a/the-physics-of-football/\" target=\"_blank\" rel=\"noopener\">Physics World</a>: un tiro libre fuerte alcanza aproximadamente 25–30 m/s (70 mph). El modelo también representa tiros profesionales largos de unos 50–80 m. El efecto de giro y la curva de Magnus no están incluidos en esta vista lateral."
+    }
+  };
 
   function simulate(angleDeg, force, g, drag) {
     var a = angleDeg * Math.PI / 180;
@@ -342,32 +434,60 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
     return { angle: +els.angle.value, force: +els.force.value, g: +els.planet.value, drag: els.drag.checked };
   }
 
+  function applyLanguage(code) {
+    var lang = translations[code] || translations.en;
+    document.documentElement.lang = code;
+    document.title = lang.title;
+    document.querySelectorAll("[data-i18n]").forEach(function (element) {
+      var key = element.getAttribute("data-i18n");
+      if (lang[key] !== undefined) element.textContent = lang[key];
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach(function (element) {
+      var key = element.getAttribute("data-i18n-html");
+      if (lang[key] !== undefined) element.innerHTML = lang[key];
+    });
+    $("languageLabel").textContent = lang.language;
+    els.stats.setAttribute("aria-label", lang.predicted);
+    els.cv.setAttribute("aria-label", lang.canvas);
+    els.physicsNote.innerHTML = lang.physics;
+    els.forcePreset.options[0].textContent = lang.customForce;
+    els.forcePreset.options[4].textContent =
+      code === "de" ? "8 Jahre altes Kind - 320 N"
+      : code === "es" ? "Niño de 8 años - 320 N"
+      : "8 year old kid - 320 N";
+    try { localStorage.setItem("kicklab-language", code); } catch (e) {}
+    refreshPreview();
+    renderLog();
+  }
+
   function refreshPreview() {
     var p = readInputs();
     state.preview = simulate(p.angle, p.force, p.g, p.drag);
     var s = state.preview;
+    var lang = translations[els.language.value] || translations.en;
     els.angleOut.innerHTML = p.angle + "<small>°</small>";
     els.forceOut.innerHTML = p.force + "<small>N</small>";
-    els.speedSub.textContent = "Ball leaves the boot at " + fmt(s.v0, 1) + " m/s (" + fmt(s.v0 * 3.6, 0) + " km/h)";
+    els.speedSub.textContent = lang.speed + fmt(s.v0, 1) + " m/s (" + fmt(s.v0 * 3.6, 0) + " km/h)";
     els.sRange.textContent = fmt(s.range, 1);
     els.sApex.textContent = fmt(s.apex, 1);
     els.sTof.textContent = fmt(s.tof, 2);
     els.sVland.textContent = fmt(s.vland * 3.6, 0);
-    cv.setAttribute("aria-label", "Side view. Current settings send the ball " + fmt(s.range, 1) + " metres, peaking at " + fmt(s.apex, 1) + " metres.");
+    cv.setAttribute("aria-label", lang.ariaCanvas + fmt(s.range, 1) + lang.peakText + fmt(s.apex, 1) + (els.language.value === "de" ? " Metern." : els.language.value === "es" ? " metros." : " metres."));
     dirty = true;
     kickLoop();
   }
 
   function renderLog() {
+    var lang = translations[els.language.value] || translations.en;
     if (!state.kicks.length) {
-      els.logBody.innerHTML = '<p class="empty">No kicks yet. Press the button to take the first one.</p>';
+      els.logBody.innerHTML = '<p class="empty">' + lang.noKicks + '</p>';
       return;
     }
     var bestR = Math.max.apply(null, state.kicks.map(function (k) { return k.range; }));
     var rows = state.kicks.slice().reverse().map(function (k) {
       return '<tr' + (k.range === bestR ? ' class="best"' : '') + '><td>#' + k.id + '</td><td>' + k.angle + '°</td><td>' + k.force + ' N</td><td>' + fmt(k.range, 1) + ' m</td></tr>';
     }).join("");
-    els.logBody.innerHTML = '<table><thead><tr><th>Kick</th><th>Angle</th><th>Force</th><th>Range</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    els.logBody.innerHTML = '<table><thead><tr><th>' + lang.kickLog + '</th><th>' + lang.angle + '</th><th>' + lang.force + '</th><th>' + lang.logRange + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
 
   function takeKick() {
@@ -392,8 +512,9 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
     }
     els.angle.value = bestA;
     refreshPreview();
-    els.note.textContent = "At " + p.force + " N the longest kick leaves at " + bestA + "°, landing " + fmt(bestR, 1) + " m away" +
-      (p.drag ? ". Air resistance pulls the best angle below 45°." : ". With no air, the best angle is 45° at ground level; here it is slightly lower because the ball starts above the ground.");
+    var lang = translations[els.language.value] || translations.en;
+    els.note.textContent = lang.bestAt + p.force + lang.longest + bestA + lang.landing + fmt(bestR, 1) + lang.mAway +
+      (p.drag ? lang.dragBest : lang.noDragBest);
   }
 
   /* ---------- drawing ---------- */
@@ -700,9 +821,10 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
         ctx.font = "600 13px " + c["font-body"];
         ctx.fillStyle = c.ink;
         var spd = Math.sqrt(pos.vx * pos.vx + pos.vy * pos.vy) * 3.6;
+        var lang = translations[els.language.value] || translations.en;
         var msg = k.done
-          ? "Kick #" + k.id + " landed " + fmt(k.range, 1) + " m away after " + fmt(k.tof, 2) + " s"
-          : "Kick #" + k.id + ":  " + fmt(pos.x, 1) + " m out,  " + fmt(pos.h, 1) + " m high,  " + fmt(spd, 0) + " km/h";
+          ? lang.kickLog + " #" + k.id + lang.landed + fmt(k.range, 1) + lang.away + fmt(k.tof, 2) + " s"
+          : lang.kickLog + " #" + k.id + ":  " + fmt(pos.x, 1) + lang.out + fmt(pos.h, 1) + lang.high + fmt(spd, 0) + " km/h";
         ctx.fillText(msg, LEFT + 6, 18);
         ctx.textBaseline = "middle";
       }
@@ -748,6 +870,9 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
       refreshPreview();
     }
   });
+  els.language.addEventListener("change", function () {
+    applyLanguage(els.language.value);
+  });
   els.model.addEventListener("change", function () { dirty = true; kickLoop(); });
   els.planet.addEventListener("change", refreshPreview);
   els.drag.addEventListener("change", refreshPreview);
@@ -767,7 +892,11 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
     new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
 
-  refreshPreview();
+  var savedLanguage = "en";
+  try { savedLanguage = localStorage.getItem("kicklab-language") || "en"; } catch (e) {}
+  if (!translations[savedLanguage]) savedLanguage = "en";
+  els.language.value = savedLanguage;
+  applyLanguage(savedLanguage);
   resize();
   // Start with one kick already in the air so the first view shows the page doing its job.
   takeKick();
