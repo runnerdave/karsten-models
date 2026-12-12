@@ -215,20 +215,20 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
       </div>
       <div class="ctl">
         <label for="force">Kick force <output id="forceOut" for="force"></output></label>
-        <input id="force" type="range" min="100" max="1500" step="10" value="900">
+        <input id="force" type="range" min="100" max="2600" step="10" value="900">
         <label class="field" for="forcePreset">Estimated player force
           <select id="forcePreset">
             <option value="custom" selected>Custom slider value</option>
-            <option value="1400">Roberto Carlos - 1,400 N</option>
-            <option value="1200">Ronald Koeman - 1,200 N</option>
-            <option value="1100">David Beckham - 1,100 N</option>
+            <option value="2400">Roberto Carlos - 2,400 N</option>
+            <option value="2000">Ronald Koeman - 2,000 N</option>
+            <option value="1800">David Beckham - 1,800 N</option>
             <option value="320">8 year old kid - 320 N</option>
-            <option value="950">Marta (Brasil) - 950 N</option>
+            <option value="1600">Marta (Brasil) - 1,600 N</option>
           </select>
         </label>
         <div class="sub" id="speedSub"></div>
         <div class="sub">Player forces are educational estimates; actual force varies with technique and strike.</div>
-        <div class="sub">Calibrated to <a href="https://physicsworld.com/a/the-physics-of-football/" target="_blank" rel="noopener">Physics World</a>: a hard free kick is about 25–30 m/s (70 mph). Spin and the Magnus curve are not included in this side-view model.</div>
+        <div class="sub">Calibrated to <a href="https://physicsworld.com/a/the-physics-of-football/" target="_blank" rel="noopener">Physics World</a>: a hard free kick is about 25–30 m/s (70 mph). The model also represents professional long kicks reaching roughly 50–80 m. Spin and the Magnus curve are not included in this side-view model.</div>
       </div>
       <div class="row2">
         <label class="field" for="planet">Gravity
@@ -275,7 +275,8 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
 (function () {
   "use strict";
   // Physics World calibration: FIFA size-5 ball, 410-450 g; professional
-  // free kicks are about 25-30 m/s. Force acts over a ~10 ms boot contact.
+  // free kicks are about 25-30 m/s, while powerful full kicks can reach 50-80 m.
+  // Force acts over a ~10 ms boot contact.
   var MASS = 0.43, RADIUS = 0.11, AREA = Math.PI * RADIUS * RADIUS;
   var CD_TURBULENT = 0.25, CD_LAMINAR = 0.55, RHO = 1.2, MU = 1.81e-5;
   var CRITICAL_REYNOLDS = 400000, CONTACT = 0.01, Y0 = 0.25, DT = 0.004;
