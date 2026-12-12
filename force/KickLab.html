@@ -228,6 +228,7 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
         </label>
         <div class="sub" id="speedSub"></div>
         <div class="sub">Player forces are educational estimates; actual force varies with technique and strike.</div>
+        <div class="sub">Calibrated to <a href="https://physicsworld.com/a/the-physics-of-football/" target="_blank" rel="noopener">Physics World</a>: a hard free kick is about 25–30 m/s (70 mph). Spin and the Magnus curve are not included in this side-view model.</div>
       </div>
       <div class="row2">
         <label class="field" for="planet">Gravity
@@ -273,9 +274,11 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
 <script>
 (function () {
   "use strict";
-  // Ball: FIFA size 5. Force acts over a ~10 ms boot contact, so launch speed = F * t / m.
+  // Physics World calibration: FIFA size-5 ball, 410-450 g; professional
+  // free kicks are about 25-30 m/s. Force acts over a ~10 ms boot contact.
   var MASS = 0.43, RADIUS = 0.11, AREA = Math.PI * RADIUS * RADIUS;
-  var CD = 0.25, RHO = 1.2, CONTACT = 0.01, Y0 = 0.25, DT = 0.004;
+  var CD_TURBULENT = 0.25, CD_LAMINAR = 0.55, RHO = 1.2, MU = 1.81e-5;
+  var CRITICAL_REYNOLDS = 400000, CONTACT = 0.01, Y0 = 0.25, DT = 0.004;
 
   var $ = function (id) { return document.getElementById(id); };
   var cv = $("cv"), ctx = cv.getContext("2d");
@@ -290,11 +293,13 @@ button.small { flex: 1 1 0; padding: 8px 10px; font-weight: 500; font-size: 14px
     var a = angleDeg * Math.PI / 180;
     var v0 = force * CONTACT / MASS;
     var x = 0, y = Y0, vx = v0 * Math.cos(a), vy = v0 * Math.sin(a), t = 0;
-    var k = drag ? 0.5 * RHO * CD * AREA / MASS : 0;
     var pts = [{ t: 0, x: 0, h: Y0 - RADIUS, vx: vx, vy: vy }];
     var apex = Y0 - RADIUS;
     while (t < 90) {
       var sp = Math.sqrt(vx * vx + vy * vy);
+      var reynolds = RHO * sp * (2 * RADIUS) / MU;
+      var cd = reynolds >= CRITICAL_REYNOLDS ? CD_TURBULENT : CD_LAMINAR;
+      var k = drag ? 0.5 * RHO * cd * AREA / MASS : 0;
       vx += -k * sp * vx * DT;
       vy += (-g - k * sp * vy) * DT;
       var px = x, py = y;
