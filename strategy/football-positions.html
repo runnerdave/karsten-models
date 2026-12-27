@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Know Your Position</title>
+<meta name="claude:search" content="A football (soccer) positions guide for phones. Tap a shirt number on a vertical pitch to read what that position does, or play a game dragging famous players to their place.">
+<style>
+/* single dark look: full pitch, bottom bar */
+:root{color-scheme:dark;--bg:#0e2417;--card:#f7f5ec;--ink:#14261b;--line:#eef6ee;--gold:#ffd23f;--good:#1d7a3e;--bad:#b3261e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--line);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:none}
+#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:auto}
+header{padding:10px 16px 6px}
+h1{font-size:18px;margin:0}
+#hint{font-size:13px;margin:2px 0 0;opacity:.85;min-height:2.6em}
+#stage{flex:1;min-height:420px;position:relative;margin:0 8px}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%;border-radius:10px}
+.num{position:absolute;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:var(--gold);color:var(--ink);font:800 21px system-ui;cursor:pointer;box-shadow:0 3px 8px #0007;padding:0}
+.num span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font:600 11px system-ui;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
+.playing .num span{display:none}
+.num.over{background:#fff;transform:translate(-50%,-50%) scale(1.3)}
+.num.right{background:#63e08a}.num.wrong{background:#ff8a80}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 12px;min-height:76px}
+.btn{border:0;border-radius:999px;padding:13px 22px;font:700 16px system-ui;cursor:pointer;background:var(--gold);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--line);border:2px solid var(--line)}
+#play{margin-left:auto}
+#chip{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:var(--card);color:var(--ink);border-radius:12px;padding:13px 16px;font:800 16px system-ui;border:3px solid var(--gold);z-index:5;position:relative}
+#chip.drag{position:fixed;z-index:30;pointer-events:none;transform:translate(-50%,-120%);margin:0}
+button:focus-visible,#chip:focus-visible,a:focus-visible{outline:3px solid #6cc7ff;outline-offset:2px}
+#shade{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:40}
+#pop{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:80%;overflow:auto;border-radius:18px 18px 0 0;padding:18px 20px 22px;line-height:1.5}
+#pop h2{margin:0 0 6px;font-size:22px}#pop h3{margin:14px 0 2px;font-size:15px}#pop p{margin:4px 0}
+#pop a{color:#0b5c99}
+#pop .btn{width:100%;margin-top:16px}
+#thumb{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;pointer-events:none;text-align:center;padding:0 24px}
+#thumb b{font-size:110px;line-height:1;animation:pop .6s ease-out}
+#thumb p{background:var(--card);color:var(--ink);padding:10px 16px;border-radius:12px;font-weight:700}
+@keyframes pop{0%{transform:scale(.2) rotate(-30deg)}70%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#thumb b{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>Know Your Position</h1><p id="hint" aria-live="polite"></p></header>
+<main id="stage"><svg viewBox="-20 -20 720 1090" preserveAspectRatio="none" aria-hidden="true"><rect x="-20" y="-20" width="720" height="1090" fill="#1f6b3a"/><rect x="-20" y="0" width="720" height="105" fill="#247842"/><rect x="-20" y="210" width="720" height="105" fill="#247842"/><rect x="-20" y="420" width="720" height="105" fill="#247842"/><rect x="-20" y="630" width="720" height="105" fill="#247842"/><rect x="-20" y="840" width="720" height="105" fill="#247842"/><g fill="none" stroke="#eef6ee" stroke-width="4" stroke-opacity=".85"><rect x="0" y="0" width="680" height="1050"/><path d="M0 525H680"/><circle cx="340" cy="525" r="91.5"/><rect x="138.5" y="0" width="403" height="165"/><rect x="248.5" y="0" width="183" height="55"/><path d="M266.9 165A91.5 91.5 0 0 0 413.1 165"/><rect x="138.5" y="885" width="403" height="165"/><rect x="248.5" y="995" width="183" height="55"/><path d="M266.9 885A91.5 91.5 0 0 1 413.1 885"/><path d="M0 10A10 10 0 0 0 10 0M670 0A10 10 0 0 0 680 10M680 1040A10 10 0 0 0 670 1050M10 1050A10 10 0 0 0 0 1040"/></g><g fill="#eef6ee"><circle cx="340" cy="525" r="6"/><circle cx="340" cy="110" r="5"/><circle cx="340" cy="940" r="5"/></g></svg></main>
+<footer><button class="btn ghost" id="stop" hidden>Stop</button><div id="chip" tabindex="0" hidden></div><button class="btn" id="play">Play game</button></footer>
+</div>
+<div id="shade" hidden><div id="pop" role="dialog" aria-modal="true" aria-labelledby="ptitle"><div id="pbody"></div><button class="btn" id="close">Close</button></div></div>
+<div id="thumb" hidden aria-live="assertive"></div>
+<script>
+/* ==================================================================
+   >>> EDIT PLAYERS HERE <<<
+   The number is the shirt number on the pitch. Add or remove names in
+   quotes, separated by commas. A player who can play in two places
+   goes in BOTH lists, and the game accepts either one.
+   ================================================================== */
+const PLAYERS = {
+  1:  ["Lev Yashin","Gianluigi Buffon","Manuel Neuer","Gordon Banks","Iker Casillas","Peter Schmeichel","Dino Zoff","Petr Cech"],
+  2:  ["Cafu","Carlos Alberto","Dani Alves","Djalma Santos","Philipp Lahm","Lilian Thuram","Lucy Bronze"],
+  3:  ["Roberto Carlos","Paolo Maldini","Marcelo","Giacinto Facchetti","Patrice Evra","Jordi Alba","Philipp Lahm"],
+  4:  ["Franz Beckenbauer","Bobby Moore","Franco Baresi","Sergio Ramos","Virgil van Dijk","Fabio Cannavaro","Paolo Maldini","Lilian Thuram"],
+  5:  ["Franz Beckenbauer","Bobby Moore","Franco Baresi","Sergio Ramos","Virgil van Dijk","Fabio Cannavaro","Paolo Maldini","Lilian Thuram"],
+  6:  ["Sergio Busquets","Frank Rijkaard","Patrick Vieira","Claude Makelele","Xabi Alonso"],
+  7:  ["Lionel Messi","Mohamed Salah","Garrincha","Luis Figo","Jairzinho","Bukayo Saka","Lamine Yamal","Arjen Robben"],
+  8:  ["Xavi","Andres Iniesta","Luka Modric","Toni Kroos","Steven Gerrard","Lothar Matthäus"],
+  9:  ["Harry Kane","Robert Lewandowski","Thierry Henry","Karim Benzema","Zlatan Ibrahimovic","Raul","Gerd Müller"],
+  10: ["Diego Maradona","Zinedine Zidane","Michel Platini","Zico","Roberto Baggio","Kaka","Lionel Messi","Ronaldinho"],
+  11: ["Ronaldinho","Vinicius Junior","George Best","Ryan Giggs","Franck Ribery","Neymar","Paco Gento"]
+};
+
+/* Where each number sits: x = % from the left, y = % from the top (attack is at the top) */
+const SPOTS = {9:[50,8],11:[15,21],7:[85,21],10:[50,26],8:[66,43],6:[36,56],3:[13,68],2:[87,68],5:[34,77],4:[66,77],1:[50,91]};
+
+/* Pop-up text, summarised from the Bundesliga positions guide */
+const INFO = {
+ 1:{name:"Goalkeeper",short:"GK",text:"Stops the ball going in, organises the defence and starts attacks from the back. The only player who can use their hands, inside their own penalty area.",eg:"Manuel Neuer"},
+ 2:{name:"Right-back",short:"RB",text:"Defends the right side of the back line, marks the opposing winger, supports the midfielder ahead and often takes throw-ins.",eg:"Philipp Lahm",extra:[["Wing-back","A more attacking version that overlaps, crosses and covers the whole touchline."]]},
+ 3:{name:"Left-back",short:"LB",text:"Defends the left side of the back line, marks the opposing winger, supports the midfielder ahead and often takes throw-ins.",eg:"Alphonso Davies (as a wing-back)",extra:[["Wing-back","A more attacking version that overlaps, crosses and covers the whole touchline."]]},
+ 4:{name:"Centre-back",short:"CB",text:"Plays in the middle of defence, shuts down attackers and brings the ball out from the back.",eg:"Nico Schlotterbeck",extra:[["Sweeper","Covers the space behind the centre-backs and helps build play into midfield. Franz Beckenbauer is the classic example."]]},
+ 6:{name:"Defensive midfielder",short:"DM",text:"Sits in front of the defence, wins the ball back and covers for team-mates.",eg:"Sami Khedira",extra:[["Deep-lying playmaker","Plays in the same area but spreads passes and sets the tempo, like Xabi Alonso."]]},
+ 7:{name:"Right winger",short:"RW",text:"The widest attacker on the right. Takes on defenders and crosses from the touchline.",eg:"Leroy Sané",extra:[["Inverted winger","Starts wide and cuts inside onto the stronger foot to shoot or assist, like Arjen Robben."]]},
+ 8:{name:"Central midfielder",short:"CM",text:"Works in both directions: keeps possession, tackles and arrives in the penalty box.",eg:"Lothar Matthäus"},
+ 9:{name:"Striker",short:"ST",text:"The player closest to the opposition goal. Scores, holds the ball up and presses defenders.",eg:"Harry Kane",extra:[["False 9","Starts up front but drops deep to pull defenders out of position, like Mario Götze."],["Forward","Drifts between the opposition midfield and defence, scoring and assisting, like Thomas Müller."]]},
+ 10:{name:"Attacking midfielder",short:"AM",text:"Plays just behind the strikers, directs the attack and creates chances.",eg:"Jamal Musiala"},
+ 11:{name:"Left winger",short:"LW",text:"The widest attacker on the left. Takes on defenders and crosses from the touchline.",eg:"Leroy Sané",extra:[["Inverted winger","Starts wide and cuts inside onto the stronger foot to shoot or assist."]]}
+};
+INFO[5]=INFO[4];
+const SOURCE="https://www.bundesliga.com/en/faq/all-you-need-to-know-about-soccer/soccer-positions-explained-names-numbers-and-what-they-do-10569";
+
+/* ---------------- app code ---------------- */
+const $=id=>document.getElementById(id);
+const stage=$("stage"),chip=$("chip"),shade=$("shade"),thumb=$("thumb");
+let playing=false,current=null,score=0,tries=0,busy=false,queue=[],timer,opener;
+const HELP="Tap a number to see what that position does.";
+$("hint").textContent=HELP;
+
+for(const n of Object.keys(SPOTS)){
+  const b=document.createElement("button");
+  b.className="num";b.dataset.n=n;b.textContent=n;
+  b.style.left=SPOTS[n][0]+"%";b.style.top=SPOTS[n][1]+"%";
+  b.setAttribute("aria-label",n+", "+INFO[n].name);
+  const s=document.createElement("span");s.textContent=INFO[n].short;b.appendChild(s);
+  b.onclick=()=>playing?place(+n):open(+n,b);
+  stage.appendChild(b);
+}
+function open(n,from){
+  const i=INFO[n];opener=from;
+  $("pbody").innerHTML=`<h2 id="ptitle">${n} · ${i.name}</h2><p>${i.text}</p><p><strong>Example:</strong> ${i.eg}</p>`+
+    (i.extra||[]).map(([t,d])=>`<h3>${t}</h3><p>${d}</p>`).join("")+
+    `<p><a href="${SOURCE}" target="_blank" rel="noopener">Read the Bundesliga guide</a></p>`;
+  shade.hidden=false;$("close").focus();
+}
+function shut(){shade.hidden=true;if(opener)opener.focus()}
+$("close").onclick=shut;
+shade.onclick=e=>{if(e.target===shade)shut()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!shade.hidden)shut()});
+
+function deal(){
+  if(!queue.length){
+    queue=[...new Set(Object.values(PLAYERS).flat())];
+    for(let i=queue.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[queue[i],queue[j]]=[queue[j],queue[i]]}
+  }
+  current=queue.pop();busy=false;chip.textContent=current;chip.hidden=false;
+  $("hint").textContent=`Drag ${current} to the right number (or tap the number). Score ${score}/${tries}.`;
+}
+function setPlaying(on){
+  playing=on;clearTimeout(timer);reset();score=tries=0;queue=[];
+  stage.classList.toggle("playing",on);
+  $("play").hidden=on;$("stop").hidden=!on;chip.hidden=!on;
+  if(on)deal();else $("hint").textContent=HELP;
+}
+function reset(){thumb.hidden=true;document.querySelectorAll(".num").forEach(b=>b.classList.remove("right","wrong","over"))}
+$("play").onclick=()=>setPlaying(true);
+$("stop").onclick=()=>setPlaying(false);
+
+function place(n){
+  if(!playing||busy)return;busy=true;tries++;
+  const ok=(PLAYERS[n]||[]).includes(current);
+  const answers=Object.keys(PLAYERS).filter(k=>PLAYERS[k].includes(current));
+  if(ok)score++;
+  document.querySelector(`.num[data-n="${n}"]`).classList.add(ok?"right":"wrong");
+  if(!ok)answers.forEach(k=>document.querySelector(`.num[data-n="${k}"]`).classList.add("right"));
+  const names=[...new Set(answers.map(k=>INFO[k].name+" ("+k+")"))].join(" or ");
+  thumb.innerHTML=`<b>${ok?"👍":"👎"}</b><p>${ok?"Great match!":"Not quite."} ${current}: ${names}</p>`;
+  thumb.hidden=false;chip.hidden=true;
+  $("hint").textContent=`Score ${score}/${tries}.`;
+  timer=setTimeout(()=>{reset();deal()},ok?1600:2600);
+}
+
+/* drag with finger or mouse */
+function target(x,y){
+  let best=null,d=48;
+  document.querySelectorAll(".num").forEach(b=>{const r=b.getBoundingClientRect(),k=Math.hypot(x-r.x-r.width/2,y-r.y-r.height/2);if(k<d){d=k;best=b}});
+  return best;
+}
+/* the name floats above the finger, so score from where the name is */
+const aim=e=>target(e.clientX,e.clientY-chip.offsetHeight*.7)||target(e.clientX,e.clientY);
+function move(e){
+  chip.style.left=e.clientX+"px";chip.style.top=e.clientY+"px";
+  const t=aim(e);document.querySelectorAll(".num").forEach(b=>b.classList.toggle("over",b===t));
+}
+function drop(e){
+  if(!chip.classList.contains("drag"))return;
+  const t=e.type==="pointerup"?aim(e):null;
+  chip.classList.remove("drag");chip.style.left=chip.style.top="";
+  document.querySelectorAll(".num").forEach(b=>b.classList.remove("over"));
+  if(t)place(+t.dataset.n);
+}
+chip.addEventListener("pointerdown",e=>{e.preventDefault();chip.setPointerCapture(e.pointerId);chip.classList.add("drag");move(e)});
+chip.addEventListener("pointermove",e=>{if(chip.classList.contains("drag"))move(e)});
+chip.addEventListener("pointerup",drop);
+chip.addEventListener("pointercancel",drop);
+</script>
+</body>
+</html>
