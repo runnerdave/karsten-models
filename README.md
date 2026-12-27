@@ -5,7 +5,7 @@ Models for Karsten to practice physics and other modelling.
 
 Simulates angles of kick for a ball in different planets/moons and air resistance.
 
-![kick lab](./force/KickLab.html)
+[kick lab](./force/KickLab.html)
 
 The site where this has been made public is: <https://cyan-nelia-21.tiiny.site/>
 
@@ -15,4 +15,4 @@ And with i18n: <https://magenta-meghan-48.tiiny.site>
 
 Simulates the football curving due to the magnus effect to bend it like Beckham.
 
-![free kick lab](./force/FreeKickLab.html)
+[free kick lab](./force/FreeKickLab.html)
