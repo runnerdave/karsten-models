@@ -1,6 +1,18 @@
 # karsten-models
 Models for Karsten to practice physics and other modelling.
 
-## Football kick projectile simulator
+## Kick lab: Football kick projectile simulator
+
+Simulates angles of kick for a ball in different planets/moons and air resistance.
+
+![kick lab](./force/KickLab.html)
 
 The site where this has been made public is: <https://cyan-nelia-21.tiiny.site/>
+
+And with i18n: <https://magenta-meghan-48.tiiny.site>
+
+## Free kick lab: Magnus effect simulator
+
+Simulates the football curving due to the magnus effect to bend it like Beckham.
+
+![free kick lab](./force/FreeKickLab.html)
