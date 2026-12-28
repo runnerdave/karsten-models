@@ -1,5 +1,5 @@
 # karsten-models
-Models for Karsten to practice physics and other modelling.
+Models for Karsten to practice physics, football and other life skills.
 
 ## Kick lab: Football kick projectile simulator
 
@@ -16,3 +16,9 @@ And with i18n: <https://magenta-meghan-48.tiiny.site>
 Simulates the football curving due to the magnus effect to bend it like Beckham.
 
 [free kick lab](./force/FreeKickLab.html)
+
+## Know your football positions
+
+Explains football positions and test knowledge for famous players:
+
+[Know your position](https://runnerdave.github.io/karsten-models/strategy/football-positions.html)

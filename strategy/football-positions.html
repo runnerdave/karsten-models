@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Know Your Position</title>
+<title>Know Your Football Position</title>
 <meta name="claude:search" content="A football (soccer) positions guide for phones. Tap a shirt number on a vertical pitch to read what that position does, or play a game dragging famous players to their place.">
 <style>
 /* single dark look: full pitch, bottom bar */
@@ -45,7 +45,7 @@ button:focus-visible,#chip:focus-visible,a:focus-visible{outline:3px solid #6cc7
 </head>
 <body>
 <div id="app">
-<header><h1>Know Your Position</h1><p id="hint" aria-live="polite"></p></header>
+<header><h1>Know Your Football Position</h1><p id="hint" aria-live="polite"></p></header>
 <main id="stage"><svg viewBox="-20 -20 720 1090" preserveAspectRatio="none" aria-hidden="true"><rect x="-20" y="-20" width="720" height="1090" fill="#1f6b3a"/><rect x="-20" y="0" width="720" height="105" fill="#247842"/><rect x="-20" y="210" width="720" height="105" fill="#247842"/><rect x="-20" y="420" width="720" height="105" fill="#247842"/><rect x="-20" y="630" width="720" height="105" fill="#247842"/><rect x="-20" y="840" width="720" height="105" fill="#247842"/><g fill="none" stroke="#eef6ee" stroke-width="4" stroke-opacity=".85"><rect x="0" y="0" width="680" height="1050"/><path d="M0 525H680"/><circle cx="340" cy="525" r="91.5"/><rect x="138.5" y="0" width="403" height="165"/><rect x="248.5" y="0" width="183" height="55"/><path d="M266.9 165A91.5 91.5 0 0 0 413.1 165"/><rect x="138.5" y="885" width="403" height="165"/><rect x="248.5" y="995" width="183" height="55"/><path d="M266.9 885A91.5 91.5 0 0 1 413.1 885"/><path d="M0 10A10 10 0 0 0 10 0M670 0A10 10 0 0 0 680 10M680 1040A10 10 0 0 0 670 1050M10 1050A10 10 0 0 0 0 1040"/></g><g fill="#eef6ee"><circle cx="340" cy="525" r="6"/><circle cx="340" cy="110" r="5"/><circle cx="340" cy="940" r="5"/></g></svg></main>
 <footer><button class="btn ghost" id="stop" hidden>Stop</button><div id="chip" tabindex="0" hidden></div><button class="btn" id="play">Play game</button></footer>
 </div>
@@ -57,7 +57,8 @@ button:focus-visible,#chip:focus-visible,a:focus-visible{outline:3px solid #6cc7
    >>> EDIT PLAYERS HERE <<<
    The number is the shirt number on the pitch. Add or remove names in
    quotes, separated by commas. A player who can play in two places
-   goes in BOTH lists, and the game accepts either one.
+   goes in BOTH lists, and the game accepts either one. Add each name's
+   country code to PLAYER_COUNTRIES as well.
    ================================================================== */
 const PLAYERS = {
   1:  ["Lev Yashin","Gianluigi Buffon","Manuel Neuer","Gordon Banks","Iker Casillas","Peter Schmeichel","Dino Zoff","Petr Cech"],
@@ -71,6 +72,24 @@ const PLAYERS = {
   9:  ["Harry Kane","Robert Lewandowski","Thierry Henry","Karim Benzema","Zlatan Ibrahimovic","Raul","Gerd Müller"],
   10: ["Diego Maradona","Zinedine Zidane","Michel Platini","Zico","Roberto Baggio","Kaka","Lionel Messi","Ronaldinho"],
   11: ["Ronaldinho","Vinicius Junior","George Best","Ryan Giggs","Franck Ribery","Neymar","Paco Gento"]
+};
+
+// Country codes are ISO 3166-1 alpha-2; UK players use GB.
+const PLAYER_COUNTRIES = {
+  "Lev Yashin":"RU","Gianluigi Buffon":"IT","Manuel Neuer":"DE","Gordon Banks":"GB","Iker Casillas":"ES","Peter Schmeichel":"DK","Dino Zoff":"IT","Petr Cech":"CZ",
+  "Cafu":"BR","Carlos Alberto":"BR","Dani Alves":"BR","Djalma Santos":"BR","Philipp Lahm":"DE","Lilian Thuram":"FR","Lucy Bronze":"GB",
+  "Roberto Carlos":"BR","Paolo Maldini":"IT","Marcelo":"BR","Giacinto Facchetti":"IT","Patrice Evra":"FR","Jordi Alba":"ES",
+  "Franz Beckenbauer":"DE","Bobby Moore":"GB","Franco Baresi":"IT","Sergio Ramos":"ES","Virgil van Dijk":"NL","Fabio Cannavaro":"IT",
+  "Sergio Busquets":"ES","Frank Rijkaard":"NL","Patrick Vieira":"FR","Claude Makelele":"FR","Xabi Alonso":"ES",
+  "Lionel Messi":"AR","Mohamed Salah":"EG","Garrincha":"BR","Luis Figo":"PT","Jairzinho":"BR","Bukayo Saka":"GB","Lamine Yamal":"ES","Arjen Robben":"NL",
+  "Xavi":"ES","Andres Iniesta":"ES","Luka Modric":"HR","Toni Kroos":"DE","Steven Gerrard":"GB","Lothar Matthäus":"DE",
+  "Harry Kane":"GB","Robert Lewandowski":"PL","Thierry Henry":"FR","Karim Benzema":"FR","Zlatan Ibrahimovic":"SE","Raul":"ES","Gerd Müller":"DE",
+  "Diego Maradona":"AR","Zinedine Zidane":"FR","Michel Platini":"FR","Zico":"BR","Roberto Baggio":"IT","Kaka":"BR","Ronaldinho":"BR",
+  "Vinicius Junior":"BR","George Best":"GB","Ryan Giggs":"GB","Franck Ribery":"FR","Neymar":"BR","Paco Gento":"ES"
+};
+const COUNTRY_FLAGS = {
+  RU:"🇷🇺",IT:"🇮🇹",DE:"🇩🇪",GB:"🇬🇧",ES:"🇪🇸",DK:"🇩🇰",CZ:"🇨🇿",BR:"🇧🇷",
+  FR:"🇫🇷",NL:"🇳🇱",AR:"🇦🇷",EG:"🇪🇬",PT:"🇵🇹",HR:"🇭🇷",PL:"🇵🇱",SE:"🇸🇪"
 };
 
 /* Where each number sits: x = % from the left, y = % from the top (attack is at the top) */
@@ -100,6 +119,8 @@ const SOUNDS={success:"08EtnvIy06Q",failure:"_NWJd045Qh4"};
 let playing=false,current=null,score=0,tries=0,busy=false,queue=[],timer,opener;
 const HELP="Tap a number to see what that position does.";
 $("hint").textContent=HELP;
+
+const playerLabel=name=>`${COUNTRY_FLAGS[PLAYER_COUNTRIES[name]]} ${name}`;
 
 function playSound(result){
   sound.src=`https://www.youtube.com/embed/${SOUNDS[result]}?autoplay=1&controls=0&playsinline=1&rel=0`;
@@ -132,8 +153,8 @@ function deal(){
     queue=[...new Set(Object.values(PLAYERS).flat())];
     for(let i=queue.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[queue[i],queue[j]]=[queue[j],queue[i]]}
   }
-  current=queue.pop();busy=false;chip.textContent=current;chip.hidden=false;
-  $("hint").textContent=`Drag ${current} to the right number (or tap the number). Score ${score}/${tries}.`;
+  current=queue.pop();busy=false;chip.textContent=playerLabel(current);chip.hidden=false;
+  $("hint").textContent=`Drag ${playerLabel(current)} to the right number (or tap the number). Score ${score}/${tries}.`;
 }
 function setPlaying(on){
   playing=on;clearTimeout(timer);stopSound();reset();score=tries=0;queue=[];
@@ -154,7 +175,7 @@ function place(n){
   document.querySelector(`.num[data-n="${n}"]`).classList.add(ok?"right":"wrong");
   if(!ok)answers.forEach(k=>document.querySelector(`.num[data-n="${k}"]`).classList.add("right"));
   const names=[...new Set(answers.map(k=>INFO[k].name+" ("+k+")"))].join(" or ");
-  thumb.innerHTML=`<b>${ok?"👍":"👎"}</b><p>${ok?"Great match!":"Not quite."} ${current}: ${names}</p>`;
+  thumb.innerHTML=`<b>${ok?"👍":"👎"}</b><p>${ok?"Great match!":"Not quite."} ${playerLabel(current)}: ${names}</p>`;
   thumb.hidden=false;chip.hidden=true;
   $("hint").textContent=`Score ${score}/${tries}.`;
   timer=setTimeout(()=>{reset();deal()},ok?1600:2600);
