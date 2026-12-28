@@ -62,17 +62,17 @@ button:focus-visible,#chip:focus-visible,a:focus-visible{outline:3px solid #6cc7
    country code to PLAYER_COUNTRIES as well.
    ================================================================== */
 const PLAYERS = {
-  1:  ["Lev Yashin","Gianluigi Buffon","Manuel Neuer","Gordon Banks","Iker Casillas","Peter Schmeichel","Dino Zoff","Petr Cech"],
-  2:  ["Cafu","Carlos Alberto","Dani Alves","Djalma Santos","Philipp Lahm","Lilian Thuram","Lucy Bronze"],
-  3:  ["Roberto Carlos","Paolo Maldini","Marcelo","Giacinto Facchetti","Patrice Evra","Jordi Alba","Philipp Lahm"],
-  4:  ["Franz Beckenbauer","Bobby Moore","Franco Baresi","Sergio Ramos","Virgil van Dijk","Fabio Cannavaro","Paolo Maldini","Lilian Thuram"],
-  5:  ["Franz Beckenbauer","Bobby Moore","Franco Baresi","Sergio Ramos","Virgil van Dijk","Fabio Cannavaro","Paolo Maldini","Lilian Thuram"],
-  6:  ["Sergio Busquets","Frank Rijkaard","Patrick Vieira","Claude Makelele","Xabi Alonso"],
-  7:  ["Lionel Messi","Mohamed Salah","Garrincha","Luis Figo","Jairzinho","Bukayo Saka","Lamine Yamal","Arjen Robben"],
-  8:  ["Xavi","Andres Iniesta","Luka Modric","Toni Kroos","Steven Gerrard","Lothar Matthäus"],
-  9:  ["Harry Kane","Robert Lewandowski","Thierry Henry","Karim Benzema","Zlatan Ibrahimovic","Raul","Gerd Müller"],
-  10: ["Diego Maradona","Zinedine Zidane","Michel Platini","Zico","Roberto Baggio","Kaka","Lionel Messi","Ronaldinho"],
-  11: ["Ronaldinho","Vinicius Junior","George Best","Ryan Giggs","Franck Ribery","Neymar","Paco Gento"]
+  1:  ["Lev Yashin","Gianluigi Buffon","Manuel Neuer","Gordon Banks","Iker Casillas","Peter Schmeichel","Dino Zoff","Petr Cech","Mark Schwarzer","Mark Bosnich","Mathew Ryan","Patrick Beach"],
+  2:  ["Cafu","Carlos Alberto","Dani Alves","Djalma Santos","Philipp Lahm","Lilian Thuram","Lucy Bronze","Jacob Italiano","Jason Geria","Luke Wilkshire","Brett Emerton"],
+  3:  ["Roberto Carlos","Paolo Maldini","Marcelo","Giacinto Facchetti","Patrice Evra","Jordi Alba","Philipp Lahm","Jordan Bos","Aziz Behich","Scott Chipperfield"],
+  4:  ["Franz Beckenbauer","Bobby Moore","Franco Baresi","Sergio Ramos","Virgil van Dijk","Fabio Cannavaro","Paolo Maldini","Lilian Thuram","Alessandro Circati","Harry Souttar","Cameron Burgess","Lucas Herrington","Kai Trewin","Lucas Neill","Tony Popovic","Alex Tobin"],
+  5:  ["Franz Beckenbauer","Bobby Moore","Franco Baresi","Sergio Ramos","Virgil van Dijk","Fabio Cannavaro","Paolo Maldini","Lilian Thuram","Alessandro Circati","Harry Souttar","Cameron Burgess","Lucas Herrington","Kai Trewin","Lucas Neill","Tony Popovic","Alex Tobin"],
+  6:  ["Sergio Busquets","Frank Rijkaard","Patrick Vieira","Claude Makelele","Xabi Alonso","Aiden O'Neill","Jackson Irvine","Paul Okon-Engstler","Mile Jedinak","Paul Okon","Mark Milligan"],
+  7:  ["Lionel Messi","Mohamed Salah","Garrincha","Luis Figo","Jairzinho","Bukayo Saka","Lamine Yamal","Arjen Robben","Mathew Leckie","Nestory Irankunda","Cristian Volpato","Nishan Velupillay","Awer Mabil","Brett Emerton"],
+  8:  ["Xavi","Andres Iniesta","Luka Modric","Toni Kroos","Steven Gerrard","Lothar Matthäus","Connor Metcalfe","Jackson Irvine","Paul Okon-Engstler","Ajdin Hrustic","Mark Bresciano","Aaron Mooy","Tom Rogic","Brett Emerton"],
+  9:  ["Harry Kane","Robert Lewandowski","Thierry Henry","Karim Benzema","Zlatan Ibrahimovic","Raul","Gerd Müller","Mohamed Touré","Tete Yengi","Tim Cahill","Mark Viduka","John Aloisi","Archie Thompson"],
+  10: ["Diego Maradona","Zinedine Zidane","Michel Platini","Zico","Roberto Baggio","Kaka","Lionel Messi","Ronaldinho","Cristian Volpato","Ajdin Hrustic","Tom Rogic","Tim Cahill","Mark Bresciano"],
+  11: ["Ronaldinho","Vinicius Junior","George Best","Ryan Giggs","Franck Ribery","Neymar","Paco Gento","Nestory Irankunda","Nishan Velupillay","Awer Mabil","Harry Kewell","Scott Chipperfield"]
 };
 
 // Country codes are ISO 3166-1 alpha-2; UK players use GB.
@@ -86,11 +86,19 @@ const PLAYER_COUNTRIES = {
   "Xavi":"ES","Andres Iniesta":"ES","Luka Modric":"HR","Toni Kroos":"DE","Steven Gerrard":"GB","Lothar Matthäus":"DE",
   "Harry Kane":"GB","Robert Lewandowski":"PL","Thierry Henry":"FR","Karim Benzema":"FR","Zlatan Ibrahimovic":"SE","Raul":"ES","Gerd Müller":"DE",
   "Diego Maradona":"AR","Zinedine Zidane":"FR","Michel Platini":"FR","Zico":"BR","Roberto Baggio":"IT","Kaka":"BR","Ronaldinho":"BR",
-  "Vinicius Junior":"BR","George Best":"GB","Ryan Giggs":"GB","Franck Ribery":"FR","Neymar":"BR","Paco Gento":"ES"
+  "Vinicius Junior":"BR","George Best":"GB","Ryan Giggs":"GB","Franck Ribery":"FR","Neymar":"BR","Paco Gento":"ES",
+  "Mark Schwarzer":"AU","Mark Bosnich":"AU","Mathew Ryan":"AU","Patrick Beach":"AU",
+  "Jacob Italiano":"AU","Jason Geria":"AU","Luke Wilkshire":"AU","Brett Emerton":"AU",
+  "Jordan Bos":"AU","Aziz Behich":"AU","Scott Chipperfield":"AU",
+  "Alessandro Circati":"AU","Harry Souttar":"AU","Cameron Burgess":"AU","Lucas Herrington":"AU","Kai Trewin":"AU","Lucas Neill":"AU","Tony Popovic":"AU","Alex Tobin":"AU",
+  "Aiden O'Neill":"AU","Jackson Irvine":"AU","Paul Okon-Engstler":"AU","Mile Jedinak":"AU","Paul Okon":"AU","Mark Milligan":"AU",
+  "Mathew Leckie":"AU","Nestory Irankunda":"AU","Cristian Volpato":"AU","Nishan Velupillay":"AU","Awer Mabil":"AU",
+  "Connor Metcalfe":"AU","Ajdin Hrustic":"AU","Mark Bresciano":"AU","Aaron Mooy":"AU","Tom Rogic":"AU",
+  "Mohamed Touré":"AU","Tete Yengi":"AU","Tim Cahill":"AU","Mark Viduka":"AU","John Aloisi":"AU","Archie Thompson":"AU","Harry Kewell":"AU"
 };
 const COUNTRY_FLAGS = {
   RU:"🇷🇺",IT:"🇮🇹",DE:"🇩🇪",GB:"🇬🇧",ES:"🇪🇸",DK:"🇩🇰",CZ:"🇨🇿",BR:"🇧🇷",
-  FR:"🇫🇷",NL:"🇳🇱",AR:"🇦🇷",EG:"🇪🇬",PT:"🇵🇹",HR:"🇭🇷",PL:"🇵🇱",SE:"🇸🇪"
+  FR:"🇫🇷",NL:"🇳🇱",AR:"🇦🇷",EG:"🇪🇬",PT:"🇵🇹",HR:"🇭🇷",PL:"🇵🇱",SE:"🇸🇪",AU:"🇦🇺"
 };
 
 /* Where each number sits: x = % from the left, y = % from the top (attack is at the top) */
