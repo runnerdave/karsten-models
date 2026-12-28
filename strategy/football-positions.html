@@ -38,6 +38,7 @@ button:focus-visible,#chip:focus-visible,a:focus-visible{outline:3px solid #6cc7
 #thumb{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;pointer-events:none;text-align:center;padding:0 24px}
 #thumb b{font-size:110px;line-height:1;animation:pop .6s ease-out}
 #thumb p{background:var(--card);color:var(--ink);padding:10px 16px;border-radius:12px;font-weight:700}
+#sound{position:fixed;left:-220px;top:0;width:200px;height:200px;border:0}
 @keyframes pop{0%{transform:scale(.2) rotate(-30deg)}70%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#thumb b{animation:none}}
 </style>
@@ -50,6 +51,7 @@ button:focus-visible,#chip:focus-visible,a:focus-visible{outline:3px solid #6cc7
 </div>
 <div id="shade" hidden><div id="pop" role="dialog" aria-modal="true" aria-labelledby="ptitle"><div id="pbody"></div><button class="btn" id="close">Close</button></div></div>
 <div id="thumb" hidden aria-live="assertive"></div>
+<iframe id="sound" title="Game sound effects" aria-hidden="true" tabindex="-1" allow="autoplay; encrypted-media"></iframe>
 <script>
 /* ==================================================================
    >>> EDIT PLAYERS HERE <<<
@@ -93,9 +95,16 @@ const SOURCE="https://www.bundesliga.com/en/faq/all-you-need-to-know-about-socce
 /* ---------------- app code ---------------- */
 const $=id=>document.getElementById(id);
 const stage=$("stage"),chip=$("chip"),shade=$("shade"),thumb=$("thumb");
+const sound=$("sound");
+const SOUNDS={success:"08EtnvIy06Q",failure:"_NWJd045Qh4"};
 let playing=false,current=null,score=0,tries=0,busy=false,queue=[],timer,opener;
 const HELP="Tap a number to see what that position does.";
 $("hint").textContent=HELP;
+
+function playSound(result){
+  sound.src=`https://www.youtube.com/embed/${SOUNDS[result]}?autoplay=1&controls=0&playsinline=1&rel=0`;
+}
+function stopSound(){sound.src="about:blank"}
 
 for(const n of Object.keys(SPOTS)){
   const b=document.createElement("button");
@@ -127,7 +136,7 @@ function deal(){
   $("hint").textContent=`Drag ${current} to the right number (or tap the number). Score ${score}/${tries}.`;
 }
 function setPlaying(on){
-  playing=on;clearTimeout(timer);reset();score=tries=0;queue=[];
+  playing=on;clearTimeout(timer);stopSound();reset();score=tries=0;queue=[];
   stage.classList.toggle("playing",on);
   $("play").hidden=on;$("stop").hidden=!on;chip.hidden=!on;
   if(on)deal();else $("hint").textContent=HELP;
@@ -141,6 +150,7 @@ function place(n){
   const ok=(PLAYERS[n]||[]).includes(current);
   const answers=Object.keys(PLAYERS).filter(k=>PLAYERS[k].includes(current));
   if(ok)score++;
+  playSound(ok?"success":"failure");
   document.querySelector(`.num[data-n="${n}"]`).classList.add(ok?"right":"wrong");
   if(!ok)answers.forEach(k=>document.querySelector(`.num[data-n="${k}"]`).classList.add("right"));
   const names=[...new Set(answers.map(k=>INFO[k].name+" ("+k+")"))].join(" or ");
