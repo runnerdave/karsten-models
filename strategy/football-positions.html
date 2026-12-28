@@ -62,17 +62,17 @@ button:focus-visible,#chip:focus-visible,a:focus-visible{outline:3px solid #6cc7
    country code to PLAYER_COUNTRIES as well.
    ================================================================== */
 const PLAYERS = {
-  1:  ["Lev Yashin","Gianluigi Buffon","Manuel Neuer","Gordon Banks","Iker Casillas","Peter Schmeichel","Dino Zoff","Petr Cech","Mark Schwarzer","Mark Bosnich","Mathew Ryan","Patrick Beach"],
-  2:  ["Cafu","Carlos Alberto","Dani Alves","Djalma Santos","Philipp Lahm","Lilian Thuram","Lucy Bronze","Jacob Italiano","Jason Geria","Luke Wilkshire","Brett Emerton"],
-  3:  ["Roberto Carlos","Paolo Maldini","Marcelo","Giacinto Facchetti","Patrice Evra","Jordi Alba","Philipp Lahm","Jordan Bos","Aziz Behich","Scott Chipperfield"],
-  4:  ["Franz Beckenbauer","Bobby Moore","Franco Baresi","Sergio Ramos","Virgil van Dijk","Fabio Cannavaro","Paolo Maldini","Lilian Thuram","Alessandro Circati","Harry Souttar","Cameron Burgess","Lucas Herrington","Kai Trewin","Lucas Neill","Tony Popovic","Alex Tobin"],
-  5:  ["Franz Beckenbauer","Bobby Moore","Franco Baresi","Sergio Ramos","Virgil van Dijk","Fabio Cannavaro","Paolo Maldini","Lilian Thuram","Alessandro Circati","Harry Souttar","Cameron Burgess","Lucas Herrington","Kai Trewin","Lucas Neill","Tony Popovic","Alex Tobin"],
-  6:  ["Sergio Busquets","Frank Rijkaard","Patrick Vieira","Claude Makelele","Xabi Alonso","Aiden O'Neill","Jackson Irvine","Paul Okon-Engstler","Mile Jedinak","Paul Okon","Mark Milligan"],
-  7:  ["Lionel Messi","Mohamed Salah","Garrincha","Luis Figo","Jairzinho","Bukayo Saka","Lamine Yamal","Arjen Robben","Mathew Leckie","Nestory Irankunda","Cristian Volpato","Nishan Velupillay","Awer Mabil","Brett Emerton"],
-  8:  ["Xavi","Andres Iniesta","Luka Modric","Toni Kroos","Steven Gerrard","Lothar Matthäus","Connor Metcalfe","Jackson Irvine","Paul Okon-Engstler","Ajdin Hrustic","Mark Bresciano","Aaron Mooy","Tom Rogic","Brett Emerton"],
-  9:  ["Harry Kane","Robert Lewandowski","Thierry Henry","Karim Benzema","Zlatan Ibrahimovic","Raul","Gerd Müller","Mohamed Touré","Tete Yengi","Tim Cahill","Mark Viduka","John Aloisi","Archie Thompson"],
-  10: ["Diego Maradona","Zinedine Zidane","Michel Platini","Zico","Roberto Baggio","Kaka","Lionel Messi","Ronaldinho","Cristian Volpato","Ajdin Hrustic","Tom Rogic","Tim Cahill","Mark Bresciano"],
-  11: ["Ronaldinho","Vinicius Junior","George Best","Ryan Giggs","Franck Ribery","Neymar","Paco Gento","Nestory Irankunda","Nishan Velupillay","Awer Mabil","Harry Kewell","Scott Chipperfield"]
+  1:  ["Lev Yashin","Gianluigi Buffon","Manuel Neuer","Gordon Banks","Iker Casillas","Peter Schmeichel","Dino Zoff","Petr Cech","Mark Schwarzer","Mark Bosnich","Mathew Ryan","Patrick Beach","Unai Simón","Emiliano Martínez"],
+  2:  ["Cafu","Carlos Alberto","Dani Alves","Djalma Santos","Philipp Lahm","Lilian Thuram","Lucy Bronze","Jacob Italiano","Jason Geria","Luke Wilkshire","Brett Emerton","Pedro Porro","Gonzalo Montiel","Nahuel Molina"],
+  3:  ["Roberto Carlos","Paolo Maldini","Marcelo","Giacinto Facchetti","Patrice Evra","Jordi Alba","Philipp Lahm","Jordan Bos","Aziz Behich","Scott Chipperfield","Marc Cucurella","Nicolás Tagliafico"],
+  4:  ["Franz Beckenbauer","Bobby Moore","Franco Baresi","Sergio Ramos","Virgil van Dijk","Fabio Cannavaro","Paolo Maldini","Lilian Thuram","Alessandro Circati","Harry Souttar","Cameron Burgess","Lucas Herrington","Kai Trewin","Lucas Neill","Tony Popovic","Alex Tobin","Pau Cubarsí","Aymeric Laporte","Eric García","Cristian Romero","Lisandro Martínez","Nicolás Otamendi","Facundo Medina","Marcos Senesi"],
+  5:  ["Franz Beckenbauer","Bobby Moore","Franco Baresi","Sergio Ramos","Virgil van Dijk","Fabio Cannavaro","Paolo Maldini","Lilian Thuram","Alessandro Circati","Harry Souttar","Cameron Burgess","Lucas Herrington","Kai Trewin","Lucas Neill","Tony Popovic","Alex Tobin","Pau Cubarsí","Aymeric Laporte","Eric García","Cristian Romero","Lisandro Martínez","Nicolás Otamendi","Facundo Medina","Marcos Senesi"],
+  6:  ["Sergio Busquets","Frank Rijkaard","Patrick Vieira","Claude Makelele","Xabi Alonso","Aiden O'Neill","Jackson Irvine","Paul Okon-Engstler","Mile Jedinak","Paul Okon","Mark Milligan","Rodri","Martín Zubimendi","Enzo Fernández","Leandro Paredes"],
+  7:  ["Lionel Messi","Mohamed Salah","Garrincha","Luis Figo","Jairzinho","Bukayo Saka","Lamine Yamal","Arjen Robben","Mathew Leckie","Nestory Irankunda","Cristian Volpato","Nishan Velupillay","Awer Mabil","Brett Emerton","Rodrigo De Paul","Giuliano Simeone"],
+  8:  ["Xavi","Andres Iniesta","Luka Modric","Toni Kroos","Steven Gerrard","Lothar Matthäus","Connor Metcalfe","Jackson Irvine","Paul Okon-Engstler","Ajdin Hrustic","Mark Bresciano","Aaron Mooy","Tom Rogic","Brett Emerton","Dani Olmo","Fabián Ruiz","Pedri","Mikel Merino","Rodrigo De Paul","Enzo Fernández","Alexis Mac Allister","Leandro Paredes"],
+  9:  ["Harry Kane","Robert Lewandowski","Thierry Henry","Karim Benzema","Zlatan Ibrahimovic","Raul","Gerd Müller","Mohamed Touré","Tete Yengi","Tim Cahill","Mark Viduka","John Aloisi","Archie Thompson","Mikel Oyarzabal","Ferran Torres","Lionel Messi","Julián Alvarez"],
+  10: ["Diego Maradona","Zinedine Zidane","Michel Platini","Zico","Roberto Baggio","Kaka","Lionel Messi","Ronaldinho","Cristian Volpato","Ajdin Hrustic","Tom Rogic","Tim Cahill","Mark Bresciano","Dani Olmo","Álex Baena","Pedri","Alexis Mac Allister","Julián Alvarez"],
+  11: ["Ronaldinho","Vinicius Junior","George Best","Ryan Giggs","Franck Ribery","Neymar","Paco Gento","Nestory Irankunda","Nishan Velupillay","Awer Mabil","Harry Kewell","Scott Chipperfield","Álex Baena","Nico Williams","Nicolás González","Giuliano Simeone"]
 };
 
 // Country codes are ISO 3166-1 alpha-2; UK players use GB.
@@ -94,7 +94,12 @@ const PLAYER_COUNTRIES = {
   "Aiden O'Neill":"AU","Jackson Irvine":"AU","Paul Okon-Engstler":"AU","Mile Jedinak":"AU","Paul Okon":"AU","Mark Milligan":"AU",
   "Mathew Leckie":"AU","Nestory Irankunda":"AU","Cristian Volpato":"AU","Nishan Velupillay":"AU","Awer Mabil":"AU",
   "Connor Metcalfe":"AU","Ajdin Hrustic":"AU","Mark Bresciano":"AU","Aaron Mooy":"AU","Tom Rogic":"AU",
-  "Mohamed Touré":"AU","Tete Yengi":"AU","Tim Cahill":"AU","Mark Viduka":"AU","John Aloisi":"AU","Archie Thompson":"AU","Harry Kewell":"AU"
+  "Mohamed Touré":"AU","Tete Yengi":"AU","Tim Cahill":"AU","Mark Viduka":"AU","John Aloisi":"AU","Archie Thompson":"AU","Harry Kewell":"AU",
+  "Unai Simón":"ES","Pedro Porro":"ES","Pau Cubarsí":"ES","Aymeric Laporte":"ES","Marc Cucurella":"ES","Rodri":"ES","Dani Olmo":"ES","Fabián Ruiz":"ES",
+  "Mikel Oyarzabal":"ES","Álex Baena":"ES","Ferran Torres":"ES","Pedri":"ES","Mikel Merino":"ES","Nico Williams":"ES","Martín Zubimendi":"ES","Eric García":"ES",
+  "Emiliano Martínez":"AR","Gonzalo Montiel":"AR","Cristian Romero":"AR","Lisandro Martínez":"AR","Nicolás Tagliafico":"AR","Rodrigo De Paul":"AR","Enzo Fernández":"AR",
+  "Alexis Mac Allister":"AR","Nicolás González":"AR","Julián Alvarez":"AR","Nicolás Otamendi":"AR","Leandro Paredes":"AR","Nahuel Molina":"AR","Facundo Medina":"AR",
+  "Giuliano Simeone":"AR","Marcos Senesi":"AR"
 };
 const COUNTRY_FLAGS = {
   RU:"🇷🇺",IT:"🇮🇹",DE:"🇩🇪",GB:"🇬🇧",ES:"🇪🇸",DK:"🇩🇰",CZ:"🇨🇿",BR:"🇧🇷",
