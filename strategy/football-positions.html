@@ -17,6 +17,8 @@ header{padding:10px 16px 6px}
 h1{font-size:18px;margin:0}
 #byline{font-size:12px;margin:1px 0 0;opacity:.75}
 #hint{font-size:13px;margin:2px 0 0;opacity:.85;min-height:2.6em}
+.country-filter{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px}
+.country-filter select{min-width:0;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--bg);color:var(--line);font:inherit}
 #stage{flex:1;min-height:420px;position:relative;margin:0 8px}
 #stage>svg{position:absolute;inset:0;width:100%;height:100%;border-radius:10px}
 .num{position:absolute;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:var(--gold);color:var(--ink);font:800 21px system-ui;cursor:pointer;box-shadow:0 3px 8px #0007;padding:0}
@@ -46,7 +48,7 @@ button:focus-visible,#chip:focus-visible,a:focus-visible{outline:3px solid #6cc7
 </head>
 <body>
 <div id="app">
-<header><h1>Know Your Football Position</h1><p id="byline">By Karsten and David</p><p id="hint" aria-live="polite"></p></header>
+<header><h1>Know Your Football Position</h1><p id="byline">By Karsten and David</p><label class="country-filter" for="country">Player country<select id="country"><option value="">All countries</option></select></label><p id="hint" aria-live="polite"></p></header>
 <main id="stage"><svg viewBox="-20 -20 720 1090" preserveAspectRatio="none" aria-hidden="true"><rect x="-20" y="-20" width="720" height="1090" fill="#1f6b3a"/><rect x="-20" y="0" width="720" height="105" fill="#247842"/><rect x="-20" y="210" width="720" height="105" fill="#247842"/><rect x="-20" y="420" width="720" height="105" fill="#247842"/><rect x="-20" y="630" width="720" height="105" fill="#247842"/><rect x="-20" y="840" width="720" height="105" fill="#247842"/><g fill="none" stroke="#eef6ee" stroke-width="4" stroke-opacity=".85"><rect x="0" y="0" width="680" height="1050"/><path d="M0 525H680"/><circle cx="340" cy="525" r="91.5"/><rect x="138.5" y="0" width="403" height="165"/><rect x="248.5" y="0" width="183" height="55"/><path d="M266.9 165A91.5 91.5 0 0 0 413.1 165"/><rect x="138.5" y="885" width="403" height="165"/><rect x="248.5" y="995" width="183" height="55"/><path d="M266.9 885A91.5 91.5 0 0 1 413.1 885"/><path d="M0 10A10 10 0 0 0 10 0M670 0A10 10 0 0 0 680 10M680 1040A10 10 0 0 0 670 1050M10 1050A10 10 0 0 0 0 1040"/></g><g fill="#eef6ee"><circle cx="340" cy="525" r="6"/><circle cx="340" cy="110" r="5"/><circle cx="340" cy="940" r="5"/></g></svg></main>
 <footer><button class="btn ghost" id="stop" hidden>Stop</button><div id="chip" tabindex="0" hidden></div><button class="btn" id="play">Play game</button></footer>
 </div>
@@ -109,6 +111,10 @@ const COUNTRY_FLAGS = {
   RU:"🇷🇺",IT:"🇮🇹",DE:"🇩🇪",GB:"🇬🇧",ES:"🇪🇸",DK:"🇩🇰",CZ:"🇨🇿",BR:"🇧🇷",
   FR:"🇫🇷",NL:"🇳🇱",AR:"🇦🇷",EG:"🇪🇬",PT:"🇵🇹",HR:"🇭🇷",PL:"🇵🇱",SE:"🇸🇪",AU:"🇦🇺"
 };
+const COUNTRY_NAMES = {
+  RU:"Russia",IT:"Italy",DE:"Germany",GB:"United Kingdom",ES:"Spain",DK:"Denmark",CZ:"Czechia",BR:"Brazil",
+  FR:"France",NL:"Netherlands",AR:"Argentina",EG:"Egypt",PT:"Portugal",HR:"Croatia",PL:"Poland",SE:"Sweden",AU:"Australia"
+};
 
 /* Where each number sits: x = % from the left, y = % from the top (attack is at the top) */
 const SPOTS = {9:[50,8],11:[15,21],7:[85,21],10:[50,26],8:[66,43],6:[36,56],3:[13,68],2:[87,68],5:[34,77],4:[66,77],1:[50,91]};
@@ -133,12 +139,19 @@ const SOURCE="https://www.bundesliga.com/en/faq/all-you-need-to-know-about-socce
 const $=id=>document.getElementById(id);
 const stage=$("stage"),chip=$("chip"),shade=$("shade"),thumb=$("thumb");
 const sound=$("sound");
+const countrySelect=$("country");
 const SOUNDS={success:"08EtnvIy06Q",failure:"_NWJd045Qh4"};
 let playing=false,current=null,score=0,tries=0,busy=false,queue=[],timer,opener;
 const HELP="Tap a number to see what that position does.";
 $("hint").textContent=HELP;
 
 const playerLabel=name=>`${COUNTRY_FLAGS[PLAYER_COUNTRIES[name]]} ${name}`;
+const countryCodes=[...new Set(Object.values(PLAYER_COUNTRIES))].sort((a,b)=>COUNTRY_NAMES[a].localeCompare(COUNTRY_NAMES[b]));
+for(const code of countryCodes){
+  const option=document.createElement("option");
+  option.value=code.toLowerCase();option.textContent=`${COUNTRY_FLAGS[code]} ${COUNTRY_NAMES[code]} (${code})`;
+  countrySelect.appendChild(option);
+}
 
 function playSound(result){
   sound.src=`https://www.youtube.com/embed/${SOUNDS[result]}?autoplay=1&controls=0&playsinline=1&rel=0`;
@@ -168,7 +181,8 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!shade.hidden)shut()});
 
 function deal(){
   if(!queue.length){
-    queue=[...new Set(Object.values(PLAYERS).flat())];
+    const selectedCountry=countrySelect.value.toUpperCase();
+    queue=[...new Set(Object.values(PLAYERS).flat())].filter(name=>!selectedCountry||PLAYER_COUNTRIES[name]===selectedCountry);
     for(let i=queue.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[queue[i],queue[j]]=[queue[j],queue[i]]}
   }
   current=queue.pop();busy=false;chip.textContent=playerLabel(current);chip.hidden=false;
@@ -177,7 +191,7 @@ function deal(){
 function setPlaying(on){
   playing=on;clearTimeout(timer);stopSound();reset();score=tries=0;queue=[];
   stage.classList.toggle("playing",on);
-  $("play").hidden=on;$("stop").hidden=!on;chip.hidden=!on;
+  $("play").hidden=on;$("stop").hidden=!on;chip.hidden=!on;countrySelect.disabled=on;
   if(on)deal();else $("hint").textContent=HELP;
 }
 function reset(){thumb.hidden=true;document.querySelectorAll(".num").forEach(b=>b.classList.remove("right","wrong","over"))}
