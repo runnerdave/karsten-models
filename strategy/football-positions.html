@@ -77,6 +77,22 @@ const PLAYERS = {
   11: ["Ronaldinho","Vinicius Junior","George Best","Ryan Giggs","Franck Ribery","Neymar","Paco Gento","Nestory Irankunda","Nishan Velupillay","Awer Mabil","Harry Kewell","Scott Chipperfield","Álex Baena","Nico Williams","Nicolás González","Giuliano Simeone","Caitlin Foord","Mary Fowler","Kahli Johnson","Hayley Raso","Kaitlyn Torpey"]
 };
 
+// Brighton & Hove Albion's 2026-27 men's squad, grouped by playing position.
+const BRIGHTON_PLAYERS = {
+  1:  ["Bart Verbruggen","Jason Steele","Tom McGill"],
+  2:  ["Costinha","Ferdi Kadıoğlu","Jack Hinshelwood","James Milner","Pascal Gross"],
+  3:  ["Jaouen Hadjam","Pascal Struijk","Olivier Boscagli","Ferdi Kadıoğlu","Maxim De Cuyper","Jack Hinshelwood","James Milner"],
+  4:  ["Pascal Struijk","Adam Webster","Lewis Dunk","Costinha","Olivier Boscagli","Michael Svoboda","Luka Vuskovic"],
+  5:  ["Pascal Struijk","Adam Webster","Lewis Dunk","Costinha","Olivier Boscagli","Michael Svoboda","Luka Vuskovic"],
+  6:  ["Jack Hinshelwood","Pascal Gross","Chema Andrés","James Milner","Yasin Ayari","Mats Wieffer","Matt O'Riley","Malick Yalcouyé"],
+  7:  ["Diego Gómez","Yankuba Minteh","Femi Azeez"],
+  8:  ["Jack Hinshelwood","Pascal Gross","Chema Andrés","James Milner","Diego Gómez","Yasin Ayari","Mats Wieffer","Matt O'Riley","Malick Yalcouyé"],
+  9:  ["Stefanos Tzimas","Georginio Rutter","Promise David","Charalampos Kostoulas","Evan Ferguson","Zadok Yohanna"],
+  10: ["Pascal Gross","Diego Gómez","Matt O'Riley","Georginio Rutter","Charalampos Kostoulas"],
+  11: ["Kaoru Mitoma","Ibrahim Osman","Femi Azeez"]
+};
+for(const [position,names] of Object.entries(BRIGHTON_PLAYERS)) PLAYERS[position].push(...names);
+
 // Country codes are ISO 3166-1 alpha-2; UK players use GB.
 const PLAYER_COUNTRIES = {
   "Lev Yashin":"RU","Gianluigi Buffon":"IT","Manuel Neuer":"DE","Gordon Banks":"GB","Iker Casillas":"ES","Peter Schmeichel":"DK","Dino Zoff":"IT","Petr Cech":"CZ",
@@ -105,15 +121,24 @@ const PLAYER_COUNTRIES = {
   "Mackenzie Arnold":"AU","Chloe Lincoln":"AU","Teagan Micah":"AU",
   "Alexia Apostolakis":"AU","Ellie Carpenter":"AU","Steph Catley":"AU","Charlotte Grant":"AU","Winonah Heatley":"AU","Alanna Kennedy":"AU","Courtney Nevin":"AU","Tori Tumeth":"AU",
   "Kyra Cooney-Cross":"AU","Daniela Galic":"AU","Leticia McKenna":"AU","Alana Murphy":"AU","Amy Sayer":"AU","Clare Wheeler":"AU","Tameka Yallop":"AU","Emily van Egmond":"AU",
-  "Caitlin Foord":"AU","Mary Fowler":"AU","Kahli Johnson":"AU","Sam Kerr":"AU","Hayley Raso":"AU","Remy Siemsen":"AU","Kaitlyn Torpey":"AU"
+  "Caitlin Foord":"AU","Mary Fowler":"AU","Kahli Johnson":"AU","Sam Kerr":"AU","Hayley Raso":"AU","Remy Siemsen":"AU","Kaitlyn Torpey":"AU",
+  "Bart Verbruggen":"NL","Jason Steele":"GB","Tom McGill":"CA",
+  "Jaouen Hadjam":"DZ","Pascal Struijk":"NL","Adam Webster":"GB","Lewis Dunk":"GB","Costinha":"PT","Olivier Boscagli":"FR",
+  "Ferdi Kadıoğlu":"TR","Maxim De Cuyper":"BE","Michael Svoboda":"AT","Luka Vuskovic":"HR",
+  "Kaoru Mitoma":"JP","Jack Hinshelwood":"GB","Pascal Gross":"DE","Chema Andrés":"ES","James Milner":"GB","Diego Gómez":"PY",
+  "Yasin Ayari":"SE","Mats Wieffer":"NL","Matt O'Riley":"DK","Malick Yalcouyé":"CI",
+  "Stefanos Tzimas":"GR","Georginio Rutter":"FR","Yankuba Minteh":"GM","Promise David":"CA","Ibrahim Osman":"GH",
+  "Charalampos Kostoulas":"GR","Evan Ferguson":"IE","Zadok Yohanna":"NG","Femi Azeez":"NG"
 };
 const COUNTRY_FLAGS = {
   RU:"🇷🇺",IT:"🇮🇹",DE:"🇩🇪",GB:"🇬🇧",ES:"🇪🇸",DK:"🇩🇰",CZ:"🇨🇿",BR:"🇧🇷",
-  FR:"🇫🇷",NL:"🇳🇱",AR:"🇦🇷",EG:"🇪🇬",PT:"🇵🇹",HR:"🇭🇷",PL:"🇵🇱",SE:"🇸🇪",AU:"🇦🇺"
+  FR:"🇫🇷",NL:"🇳🇱",AR:"🇦🇷",EG:"🇪🇬",PT:"🇵🇹",HR:"🇭🇷",PL:"🇵🇱",SE:"🇸🇪",AU:"🇦🇺",
+  CA:"🇨🇦",DZ:"🇩🇿",TR:"🇹🇷",BE:"🇧🇪",AT:"🇦🇹",JP:"🇯🇵",PY:"🇵🇾",CI:"🇨🇮",GR:"🇬🇷",GM:"🇬🇲",GH:"🇬🇭",IE:"🇮🇪",NG:"🇳🇬"
 };
 const COUNTRY_NAMES = {
   RU:"Russia",IT:"Italy",DE:"Germany",GB:"United Kingdom",ES:"Spain",DK:"Denmark",CZ:"Czechia",BR:"Brazil",
-  FR:"France",NL:"Netherlands",AR:"Argentina",EG:"Egypt",PT:"Portugal",HR:"Croatia",PL:"Poland",SE:"Sweden",AU:"Australia"
+  FR:"France",NL:"Netherlands",AR:"Argentina",EG:"Egypt",PT:"Portugal",HR:"Croatia",PL:"Poland",SE:"Sweden",AU:"Australia",
+  CA:"Canada",DZ:"Algeria",TR:"Turkey",BE:"Belgium",AT:"Austria",JP:"Japan",PY:"Paraguay",CI:"Côte d'Ivoire",GR:"Greece",GM:"Gambia",GH:"Ghana",IE:"Ireland",NG:"Nigeria"
 };
 
 /* Where each number sits: x = % from the left, y = % from the top (attack is at the top) */
