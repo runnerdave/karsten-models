@@ -22,3 +22,9 @@ Simulates the football curving due to the magnus effect to bend it like Beckham.
 Explains football positions and test knowledge for famous players:
 
 [Know your position](https://runnerdave.github.io/karsten-models/strategy/football-positions.html)
+
+## Ninja Maths
+
+A timed multiplication-table quiz with three difficulty levels:
+
+[Ninja Maths](https://runnerdave.github.io/karsten-models/strategy/ninja-maths.html)

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17172f">
+<title>Ninja Maths</title>
+<style>
+:root{color-scheme:light;--night:#17172f;--ink:#17172f;--paper:#fff9e9;--yellow:#ffe34d;--pink:#ff7593;--green:#35b87b;--muted:#a6a6c1}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% -20%,#393867 0,var(--night) 65%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #4fe2d2;outline-offset:3px}
+#app{width:min(100%,680px);min-height:100vh;min-height:100svh;margin:auto;padding:22px 18px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(25px,6vw,38px);line-height:1;margin:0;color:var(--yellow);letter-spacing:.02em}
+.subtitle{font-size:13px;color:#d4d4e8;margin:5px 0 0}
+.difficulty{display:grid;gap:5px;font-size:12px;font-weight:700}
+.difficulty select{min-width:142px;border:2px solid #7c79ad;border-radius:10px;padding:8px 28px 8px 10px;color:#fff;background:#29294a}
+.timer{display:grid;gap:6px}
+.timer-meta{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800}
+#timer-label{color:#e3e2f4}
+#countdown{min-width:42px;text-align:right;color:var(--yellow);font-variant-numeric:tabular-nums}
+#timer-bar{height:16px;border:2px solid #a19fc5;border-radius:999px;background:#282844;overflow:hidden}
+#time-fill{height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#38d996 0%,#b8e943 55%,#ffe34d 78%,#ff7593 100%);transform-origin:left;transition:width .08s linear}
+#board{position:relative;isolation:isolate;display:flex;flex:1;min-height:370px;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:hidden;padding:28px 20px;border:4px solid #fff5d5;border-radius:26px;background:linear-gradient(145deg,#fff9e9,#f0e7c8);color:var(--ink);box-shadow:0 14px 34px #08081d80}
+#board::after{position:absolute;inset:0;z-index:2;content:"";background:#0b0b20;opacity:0;pointer-events:none;transition:opacity .5s}
+#ninja-art{position:absolute;z-index:0;width:min(66vw,330px);height:auto;right:-24px;bottom:-32px;opacity:.24;transform:rotate(-7deg);pointer-events:none}
+.board-content{position:relative;z-index:1;width:min(100%,430px);display:grid;justify-items:center;gap:18px}
+#prompt{margin:0;text-align:center;font-size:clamp(20px,5vw,28px);font-weight:800}
+#question{min-height:1.1em;margin:0;text-align:center;font-size:clamp(48px,13vw,78px);font-weight:900;line-height:1;color:#262451;letter-spacing:.025em}
+#answer-form{display:flex;width:min(100%,360px);gap:9px}
+#answer{width:0;min-width:0;flex:1;border:3px solid #b9b3d3;border-radius:13px;padding:10px;text-align:center;font-size:26px;font-weight:800;color:var(--ink);background:#fff}
+#answer::placeholder{color:#9893ae}
+.action,.submit{border:0;border-radius:13px;padding:11px 18px;font-weight:900;cursor:pointer}
+.submit{background:#3c347f;color:white;font-size:18px}
+.action{min-width:145px;background:var(--yellow);color:var(--ink);box-shadow:0 4px 0 #c4a92b}
+.action:active,.submit:active{transform:translateY(2px)}
+button:disabled,input:disabled,select:disabled{cursor:not-allowed;opacity:.58}
+#feedback{min-height:68px;display:grid;justify-items:center;align-content:center;gap:2px;text-align:center;font-size:15px;font-weight:800}
+#feedback b{font-size:44px;line-height:1}
+#board.correct #question{color:#168451}
+#board.wrong #question{color:#b72e4e}
+#board.correct #feedback b{animation:pop .38s ease-out}
+#board.wrong #feedback b{animation:pop .38s ease-out}
+.cracks{position:absolute;inset:0;z-index:3;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .3s}
+.cracks path{fill:none;stroke:#fff9e9;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px #17172f)}
+#wasted{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:white;text-align:center;pointer-events:none}
+#wasted strong{font-size:clamp(55px,15vw,92px);line-height:.95;font-weight:1000;letter-spacing:.08em;text-shadow:4px 4px 0 #ff426c,-2px -2px 0 #17172f}
+#wasted span{font-size:17px;font-weight:800}
+#board.wasted::after{opacity:.76}
+#board.wasted .cracks{opacity:1}
+#board.shake{animation:shake .52s ease-in-out}
+footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 4px}
+.score{display:flex;align-items:baseline;gap:8px}
+.score strong{font-size:30px;font-variant-numeric:tabular-nums;color:var(--yellow)}
+.score span{font-size:13px;color:#d4d4e8}
+#sound{position:fixed;left:-220px;top:0;width:200px;height:200px;border:0}
+@keyframes pop{0%{transform:scale(.45) rotate(-18deg)}75%{transform:scale(1.2) rotate(8deg)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0) rotate(0)}12%,36%,60%,84%{transform:translateX(-9px) rotate(-1deg)}24%,48%,72%,96%{transform:translateX(9px) rotate(1deg)}}
+@media(max-width:430px){#app{padding:16px 12px;gap:13px}.subtitle{font-size:11px}.difficulty select{min-width:124px;padding:7px 20px 7px 8px}#board{min-height:340px;padding:22px 14px}#answer-form{gap:7px}.submit{padding:10px 13px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <h1>Ninja Maths</h1>
+      <p class="subtitle">Quick sums. Quick reflexes. Go!</p>
+    </div>
+    <label class="difficulty" for="difficulty">Difficulty
+      <select id="difficulty">
+        <option value="easy">easy-peasy</option>
+        <option value="op">o.p.</option>
+        <option value="god">god mode</option>
+      </select>
+    </label>
+  </header>
+
+  <section class="timer" aria-label="Quiz timer">
+    <div class="timer-meta"><span id="timer-label">Ready when you are</span><span id="countdown">--</span></div>
+    <div id="timer-bar" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+      <div id="time-fill"></div>
+    </div>
+  </section>
+
+  <main id="board">
+    <svg id="ninja-art" viewBox="0 0 300 320" aria-hidden="true">
+      <path fill="#282750" d="M52 300c8-47 29-73 65-84l9-21h52l9 21c37 11 58 37 66 84v20H52z"/>
+      <path fill="#39386f" d="M63 205c-18-25-28-53-25-90C42 54 81 16 151 16s109 38 113 99c3 37-7 65-25 90l-31-17-9-33H103l-9 33z"/>
+      <path fill="#f4d9b8" d="M85 119c9-29 32-46 66-46s57 17 66 46l-8 47c-14 25-33 38-58 38s-44-13-58-38z"/>
+      <path fill="#e8c29b" d="M150 74c31 0 52 15 64 41l-4 20c-25-17-65-19-112-1l-3-19c11-26 31-41 55-41"/>
+      <path fill="#ffe34d" d="M78 112c44-19 100-20 145-1l-4 22c-43-17-94-17-137 1z"/>
+      <path fill="#282750" d="M104 145c12-11 27-11 39 0-12 14-27 14-39 0m54 0c12-11 27-11 39 0-12 14-27 14-39 0"/>
+      <circle cx="124" cy="145" r="4" fill="#fff"/><circle cx="178" cy="145" r="4" fill="#fff"/>
+      <path fill="#fff9e9" d="m97 238 54 33 53-33 20 14-17 68H94l-17-68z"/>
+      <path fill="#ff7593" d="m112 243 39 24 38-24 12 12-50 36-51-36z"/>
+      <path fill="#282750" d="M135 250h31l-5 34h-21z"/>
+      <path fill="#39386f" d="M51 299h198v21H51z"/>
+      <path fill="#ffe34d" d="m151 267 13 12-13 13-13-13z"/>
+    </svg>
+    <div class="board-content">
+      <p id="prompt">Press start to begin!</p>
+      <p id="question" aria-live="polite">Ready?</p>
+      <form id="answer-form">
+        <input id="answer" type="number" inputmode="numeric" step="1" autocomplete="off" placeholder="?" aria-label="Your answer" disabled>
+        <button class="submit" type="submit" disabled>Go!</button>
+      </form>
+      <div id="feedback" role="status" aria-live="assertive" hidden></div>
+      <button class="action" id="start">Start game</button>
+    </div>
+    <svg class="cracks" viewBox="0 0 680 460" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M340 230 286 173 300 126 258 91 277 45M286 173l-66 5-31-40-45 7M300 126l42-55-13-48M258 91l-58-46-8-34M340 230l60-56-16-55 41-44-8-61M400 174l76 5 30-42 47 2M384 119l-27-66 16-43M400 174l30 74 60 12 13 50M340 230l-68 53 13 60-40 36 7 49M272 283l-72 5-38 44-49-9M285 343l-3 62 31 38M340 230l63 49-15 59 40 37-4 44M403 279l69-2 35 38 51-6M388 338l17 66-23 39"/>
+    </svg>
+    <div id="wasted" hidden><strong>WASTED</strong><span>Time's up! Ready for another round?</span></div>
+  </main>
+
+  <footer>
+    <div class="score" aria-live="polite"><strong><span id="correct">0</span>/<span id="total">0</span></strong><span>right / total</span></div>
+    <button class="action" id="restart" type="button" hidden>Play again</button>
+  </footer>
+</div>
+<iframe id="sound" title="Answer sound effects" aria-hidden="true" tabindex="-1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<script>
+const $=id=>document.getElementById(id);
+const board=$("board"),difficulty=$("difficulty"),answer=$("answer");
+const answerForm=$("answer-form"),submit=answerForm.querySelector("button");
+const sound=$("sound");
+const SOUNDS={success:"08EtnvIy06Q",failure:"_NWJd045Qh4"};
+const AudioContextType=window.AudioContext||window.webkitAudioContext;
+let audioContext;
+const SETTINGS={
+  easy:{tables:[0,1],duration:30000},
+  op:{tables:[5],duration:20000},
+  god:{tables:[7,9],duration:12000}
+};
+let active=false,currentAnswer=0,correct=0,total=0,startedAt=0,duration=0,frame=0,advanceTimer;
+
+function playSound(isCorrect){
+  if(location.protocol==="file:"&&AudioContextType){
+    audioContext??=new AudioContextType();
+    audioContext.resume();
+    const notes=isCorrect?[523,659,784]:[330,220];
+    notes.forEach((frequency,index)=>{
+      const start=audioContext.currentTime+index*.11;
+      const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
+      oscillator.type=isCorrect?"sine":"triangle";
+      oscillator.frequency.value=frequency;
+      gain.gain.setValueAtTime(.0001,start);
+      gain.gain.exponentialRampToValueAtTime(.18,start+.02);
+      gain.gain.exponentialRampToValueAtTime(.0001,start+.18);
+      oscillator.connect(gain).connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(start+.19);
+    });
+    return;
+  }
+  sound.src=`https://www.youtube.com/embed/${SOUNDS[isCorrect?"success":"failure"]}?autoplay=1&controls=0&playsinline=1&rel=0`;
+}
+
+function showQuestion(){
+  const tables=SETTINGS[difficulty.value].tables;
+  const table=tables[Math.random()*tables.length|0];
+  const factor=Math.random()*13|0;
+  currentAnswer=table*factor;
+  $("question").textContent=`${table} × ${factor} = ?`;
+  answer.value="";
+  answer.disabled=false;
+  submit.disabled=false;
+  answer.focus();
+}
+
+function updateTimer(now){
+  if(!active)return;
+  const remaining=Math.max(0,1-(now-startedAt)/duration);
+  const percent=remaining*100;
+  $("time-fill").style.width=`${percent}%`;
+  $("timer-bar").setAttribute("aria-valuenow",String(Math.round(percent)));
+  $("countdown").textContent=`${Math.ceil(remaining*duration/1000)}s`;
+  if(remaining===0){finish();return}
+  frame=requestAnimationFrame(updateTimer);
+}
+
+function startGame(){
+  cancelAnimationFrame(frame);
+  clearTimeout(advanceTimer);
+  sound.src="about:blank";
+  active=true;
+  correct=total=0;
+  $("correct").textContent="0";
+  $("total").textContent="0";
+  $("wasted").hidden=true;
+  $("feedback").hidden=true;
+  board.classList.remove("wasted","shake","correct","wrong");
+  difficulty.disabled=true;
+  $("start").hidden=true;
+  $("restart").hidden=true;
+  answer.disabled=false;
+  submit.disabled=false;
+  duration=SETTINGS[difficulty.value].duration;
+  startedAt=performance.now();
+  $("timer-label").textContent="Time remaining";
+  $("time-fill").style.width="100%";
+  $("countdown").textContent=`${duration/1000}s`;
+  $("timer-bar").setAttribute("aria-valuenow","100");
+  showQuestion();
+  frame=requestAnimationFrame(updateTimer);
+}
+
+function finish(){
+  active=false;
+  cancelAnimationFrame(frame);
+  clearTimeout(advanceTimer);
+  answer.disabled=true;
+  submit.disabled=true;
+  difficulty.disabled=false;
+  $("timer-label").textContent="Round over";
+  $("countdown").textContent="0s";
+  $("wasted").hidden=false;
+  $("wasted").querySelector("span").textContent=`Time's up! You got ${correct} right.`;
+  board.classList.remove("shake");
+  void board.offsetWidth;
+  board.classList.add("wasted","shake");
+  $("restart").hidden=false;
+}
+
+answerForm.addEventListener("submit",event=>{
+  event.preventDefault();
+  if(!active)return;
+  if(performance.now()-startedAt>=duration){finish();return}
+  if(answer.value.trim()===""){
+    $("feedback").innerHTML="<b>🤔</b><span>Type an answer first!</span>";
+    $("feedback").hidden=false;
+    answer.focus();
+    return;
+  }
+  const isCorrect=Number(answer.value)===currentAnswer;
+  total++;
+  if(isCorrect)correct++;
+  $("correct").textContent=String(correct);
+  $("total").textContent=String(total);
+  $("feedback").innerHTML=`<b>${isCorrect?"👍":"👎"}</b><span>${isCorrect?"Great work!":"Not quite — keep going!"}</span>`;
+  $("feedback").hidden=false;
+  board.classList.toggle("correct",isCorrect);
+  board.classList.toggle("wrong",!isCorrect);
+  playSound(isCorrect);
+  answer.disabled=true;
+  submit.disabled=true;
+  advanceTimer=setTimeout(()=>{
+    if(!active)return;
+    $("feedback").hidden=true;
+    board.classList.remove("correct","wrong");
+    showQuestion();
+  },650);
+});
+
+$("start").addEventListener("click",startGame);
+$("restart").addEventListener("click",startGame);
+</script>
+</body>
+</html>
